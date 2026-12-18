@@ -58,6 +58,8 @@ public sealed record ResolvedCrystal(string CrystalId, string RecordKey, string 
     public string Citation => Material?.Citation ?? (Entry == null ? null : $"{Entry.Authors}, {Entry.Journal} (AMCSD {Entry.Key[6..]})");
     public double? TemperatureK => Material?.TemperatureK ?? Entry?.TemperatureK;
     public double? PressureGpa => Material?.PressureGpa ?? Entry?.PressureGpa;
+    /// <summary>261218Cl 追加 (codex2 repo_structure a4 §3.2): 標準の表の掌性 (右手・左手の別。無ければ null)。アプリの道具が Material を直接読まないように</summary>
+    public string Handedness => Material?.Handedness;
 }
 
 /// <summary>261211Cl 追加: 結晶の名前の解決 (resolve_crystal)。標準の表を先に引き、無ければ同梱の AMCSD 全体 (約 2 万 2 千件) を
@@ -210,10 +212,12 @@ public static class CrystalCatalog
     }
 
     /// <summary>261217Cl 追加: 全件の索引 (search_crystals が使う。初回は索引を作る)</summary>
-    public static AmcsdEntry[] Entries => index.Value.All;
+    // public static AmcsdEntry[] Entries => index.Value.All; // 261218Cl 変更前
+    internal static AmcsdEntry[] Entries => index.Value.All; // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
 
     /// <summary>261217Cl 追加: 同梱の AMCSD を 1 回走査し、住所の付くレコードを順に返す (同じ住所の 2 件目以降は索引と同じく飛ばす)。本体は覚えない</summary>
-    public static IEnumerable<(string Key, Crystal2 Record)> ScanRecords()
+    // public static IEnumerable<(string Key, Crystal2 Record)> ScanRecords() // 261218Cl 変更前
+    internal static IEnumerable<(string Key, Crystal2 Record)> ScanRecords() // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
     {
         var seen = new HashSet<string>();
         foreach (var c in CrystalDatabaseReader.ReadRecords(DatabasePath))
@@ -353,7 +357,8 @@ public static class CrystalCatalog
         "user:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{fileSha256}#{blockNumber}")))[..16];
 
     /// <summary>261211Cl 追加 (機能 6): forget_imported_crystal。この接続で解決した利用者の結晶を忘れる (知っていたら true)</summary>
-    public static bool ForgetUser(string crystalId) => crystalId.StartsWith("user:", StringComparison.Ordinal) && resolved.TryRemove(crystalId, out _);
+    // public static bool ForgetUser(string crystalId) => crystalId.StartsWith("user:", StringComparison.Ordinal) && resolved.TryRemove(crystalId, out _); // 261218Cl 変更前
+    internal static bool ForgetUser(string crystalId) => crystalId.StartsWith("user:", StringComparison.Ordinal) && resolved.TryRemove(crystalId, out _); // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
 
     /// <summary>261211Cl 追加: crystal_id から結晶を引く。このプロセスで解決していなくても、住所から読み直して版 (ハッシュ) が合えば受ける (クライアントが前の接続の ID を使う場合)</summary>
     public static ResolvedCrystal Get(string crystalId, string field = "/crystal_id")
@@ -394,7 +399,8 @@ public static class CrystalCatalog
 
     /// <summary>261211Cl 追加: 英語の鉱物名の比べ方 (大文字小文字・連続する空白を無視)</summary>
     // static string NormalizeName(string s) => Regex.Replace(Normalize(s), @"\s+", " "); // 261217Cl 変更前
-    public static string NormalizeName(string s) => Regex.Replace(Normalize(s), @"\s+", " ");
+    // public static string NormalizeName(string s) => Regex.Replace(Normalize(s), @"\s+", " "); // 261218Cl 変更前
+    internal static string NormalizeName(string s) => Regex.Replace(Normalize(s), @"\s+", " "); // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
 
     // 261211Cl 変更前: 化学式の正準形を直接作っていた (元素ごとの数の表 FormulaCounts と、整数の組成を最大公約数で約す FormulaKeyOf に分けた)
     // static string FormulaKey(string s)
@@ -436,7 +442,8 @@ public static class CrystalCatalog
 
     /// <summary>ReciPro の HM 記号の書き方 ("P3sub221" = P3₂21) を Unicode の下付きに</summary>
     // static string PlainHM(string s) => System.Text.RegularExpressions.Regex.Replace(s ?? "", @"sub(\d)", m => ((char)('₀' + (m.Groups[1].Value[0] - '0'))).ToString()); // 261211Cl 変更前
-    public static string PlainHM(string s) => System.Text.RegularExpressions.Regex.Replace(s ?? "", @"sub(\d)", m => ((char)('₀' + (m.Groups[1].Value[0] - '0'))).ToString()); // 261211Cl 変更: crystal_structure からも使う
+    // public static string PlainHM(string s) => System.Text.RegularExpressions.Regex.Replace(s ?? "", @"sub(\d)", m => ((char)('₀' + (m.Groups[1].Value[0] - '0'))).ToString()); // 261211Cl 変更: crystal_structure からも使う // 261218Cl 変更前
+    internal static string PlainHM(string s) => System.Text.RegularExpressions.Regex.Replace(s ?? "", @"sub(\d)", m => ((char)('₀' + (m.Groups[1].Value[0] - '0'))).ToString()); // 261211Cl 変更: crystal_structure からも使う // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
 
     static JsonObject Describe(ResolvedCrystal r)
     {
@@ -530,7 +537,8 @@ public static class CrystalCatalog
 
     public static readonly McpToolEntry ResolveCrystalTool = new(
         McpTools.MakeTool("resolve_crystal", "Resolve a crystal",
-            "Find a crystal and return candidate crystal_ids. Searches ReciPro's standard crystals (English or Japanese names, e.g. \"quartz\", \"石英\") " +
+            // "Find a crystal and return candidate crystal_ids. Searches ReciPro's standard crystals (English or Japanese names, e.g. \"quartz\", \"石英\") " + // 261218Cl 変更前
+            "Find a crystal and return candidate crystal_ids. Searches the standard crystals of this server (English or Japanese names, e.g. \"quartz\", \"石英\") " + // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
             "and the whole bundled AMCSD database (about 22,000 records) by record key (amcsd:0000501), chemical formula (\"Mg2SiO4\", \"Al2O3\") " +
             "or English mineral name (\"corundum\", \"forsterite\"). Translate other languages to the English mineral name. " +
             "resolution: exact (one phase; candidates[0] is the recommended record, the rest are other records of the same phase), " +

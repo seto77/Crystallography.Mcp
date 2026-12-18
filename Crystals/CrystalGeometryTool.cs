@@ -92,7 +92,8 @@ public static class CrystalGeometryTool
         var policy = ResultStore.ReturnPolicy;
         if (r.Origin == "user" && policy == "strict")
             throw new McpToolException(new McpError("WITHHELD_BY_SETTING", "By the user's setting (return_policy strict), values derived from a crystal in a user file stay on this computer.", "/crystal_id",
-                Suggestion: "Tell the user; the same values are in the ReciPro window (or the Crystal functions of the ReciPro macro)."));
+                // Suggestion: "Tell the user; the same values are in the ReciPro window (or the Crystal functions of the ReciPro macro).")); // 261218Cl 変更前
+                Suggestion: $"Tell the user; the same values can be computed in {McpApplication.Current.Title} on this computer.")); // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
         var withF = r.Origin == "public" || policy == "all";
         var c = r.CreateCrystal();
         const double deg = 180 / Math.PI;

@@ -98,7 +98,7 @@ public static class CrystalSearchTool
                 "density_max": { "type": "number", "minimum": 0, "maximum": 30 },
                 "d_spacings_angstrom": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "number", "minimum": 0.5, "maximum": 100 }, "description": "Measured d-spacings (Å); every one must match a powder line of the record. Results are ranked by the mean deviation." },
                 "d_tolerance_percent": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "default": 1 },
-                "d_lines": { "type": "string", "enum": ["strong", "listed"], "default": "strong", "description": "strong = the 16 strongest X-ray powder lines (Cu Kα, 2θ ≤ 150°), as in ReciPro's database search; listed = all lines stored in the database (up to 12 strongest per interval of d, down to 0.8 Å), better for electron diffraction, where intensities differ." },
+                "d_lines": { "type": "string", "enum": ["strong", "listed"], "default": "strong", "description": "strong = the 16 strongest X-ray powder lines (Cu Kα, 2θ ≤ 150°), as in the database search window; listed = all lines stored in the database (up to 12 strongest per interval of d, down to 0.8 Å), better for electron diffraction, where intensities differ." },
                 "one_per_name": { "type": "boolean", "default": false, "description": "List one record per registered name (the first in the order) with records_with_this_name; totals stay record counts." },
                 "limit": { "type": "integer", "minimum": 0, "maximum": {{MaxLimit}}, "default": 50, "description": "Records to list (0 = counts only)." },
                 "offset": { "type": "integer", "minimum": 0, "maximum": {{MaxOffset}}, "default": 0 }

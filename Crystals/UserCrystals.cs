@@ -42,7 +42,8 @@ public static class UserCrystals
 
     /// <summary>import_input の後で呼ぶ。保存できなければ false (読み込みは失敗にしない。この接続では使える)。
     /// 写しが先・要約が後 (要約があれば写しもある)。要約を書けなかったら、今回書いた写しは消す</summary>
-    public static bool Save(ResolvedCrystal r, Crystal crystal, string block, int blockNumber)
+    // public static bool Save(ResolvedCrystal r, Crystal crystal, string block, int blockNumber) // 261218Cl 変更前
+    internal static bool Save(ResolvedCrystal r, Crystal crystal, string block, int blockNumber) // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
     {
         if (rxId.Match(r.CrystalId) is not { Success: true } m) return false;
         var stem = Stem(m);
@@ -91,12 +92,14 @@ public static class UserCrystals
     }
 
     /// <summary>この接続で使っている利用者の結晶を、別の接続が忘れたか (写しがあったのに、もう要約が無い)</summary>
-    public static bool Forgotten(string crystalId) =>
+    // public static bool Forgotten(string crystalId) => // 261218Cl 変更前
+    internal static bool Forgotten(string crystalId) => // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
         kept.ContainsKey(crystalId) && rxId.Match(crystalId) is { Success: true } m && !(File.Exists(Stem(m) + ".json") && File.Exists(Stem(m) + ".cif"));
 
     /// <summary>このプロセスで知らない user: の ID を、残した写しから読み直す。写しが無い・壊れている・ID が合わないときは null。
     /// 登録する前に、要約の型・ID の作り方 (ファイルの SHA-256 とブロックの番号から)・写しの SHA-256 を確かめる</summary>
-    public static ResolvedCrystal Restore(string crystalId, string field = "/crystal_id")
+    // public static ResolvedCrystal Restore(string crystalId, string field = "/crystal_id") // 261218Cl 変更前
+    internal static ResolvedCrystal Restore(string crystalId, string field = "/crystal_id") // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
     {
         if (rxId.Match(crystalId) is not { Success: true } m) return null;
         var stem = Stem(m);
@@ -131,7 +134,8 @@ public static class UserCrystals
         try { (c2, crystal) = InputImport.ParseBlock(Encoding.UTF8.GetString(cif), notes); }
         catch (McpToolException e) // この版の検査を通らない (版が上がって厳しくなった等)。ファイルの中身は文に出さない
         {
-            throw new McpToolException(new McpError("CRYSTAL_RESTORE_FAILED", $"The copy kept for '{crystalId}' cannot be read by this version of ReciPro ({e.Error.Code}).", field,
+            // throw new McpToolException(new McpError("CRYSTAL_RESTORE_FAILED", $"The copy kept for '{crystalId}' cannot be read by this version of ReciPro ({e.Error.Code}).", field, // 261218Cl 変更前
+            throw new McpToolException(new McpError("CRYSTAL_RESTORE_FAILED", $"The copy kept for '{crystalId}' cannot be read by this version of {McpApplication.Current.Title} ({e.Error.Code}).", field, // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
                 Suggestion: "Call import_input with the file again.", Retryable: false));
         }
         if (!File.Exists(stem + ".json")) return null; // 読んでいる間に別の接続が forget した
@@ -217,7 +221,8 @@ public static class UserCrystals
 
     public static readonly McpToolEntry ForgetTool = new(
         McpTools.MakeTool("forget_imported_crystal", "Forget an imported crystal",
-            "Delete the copy of an imported crystal that ReciPro keeps on this computer for later sessions, and stop accepting its crystal_id. " +
+            // "Delete the copy of an imported crystal that ReciPro keeps on this computer for later sessions, and stop accepting its crystal_id. " + // 261218Cl 変更前
+            "Delete the copy of an imported crystal that this server keeps on this computer for later sessions, and stop accepting its crystal_id. " + // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
             "Results already computed from it (job folders, including the files written by show_result) are not deleted. Other sessions stop accepting the id at their next use. Use it when the user asks to remove a structure.",
             """
             {

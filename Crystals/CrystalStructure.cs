@@ -80,7 +80,8 @@ public static class CrystalStructure
         // if (r.Origin == "user" && ResultStore.ReturnPolicy != "all") // 261211Cl 変更前 (2 行)
         //     return InputImport.Respond(r, c, $" The atom table and a CIF are saved on this computer (ReciPro MCP folder, structures\\{r.ContentSha256[..16]}).");
         if (r.Origin == "user" && ResultStore.ReturnPolicy is var policy && policy != "all") // 261211Cl 変更: 設定は 1 回だけ読む
-            return InputImport.Respond(r, c, policy, $" The atom table and a CIF are saved on this computer (ReciPro MCP folder, structures\\{dirName}).");
+            // return InputImport.Respond(r, c, policy, $" The atom table and a CIF are saved on this computer (ReciPro MCP folder, structures\\{dirName})."); // 261218Cl 変更前
+            return InputImport.Respond(r, c, policy, $" The atom table and a CIF are saved on this computer ({McpApplication.Current.Title} MCP folder, structures\\{dirName})."); // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
 
         var name = r.Record.name?.Trim();
         var o2 = new JsonObject

@@ -61,7 +61,8 @@ public static class PowderPatternTool
         var policy = ResultStore.ReturnPolicy;
         if (r.Origin == "user" && policy == "strict")
             throw new McpToolException(new McpError("WITHHELD_BY_SETTING", "By the user's setting (return_policy strict), values derived from a crystal in a user file stay on this computer.", "/crystal_id",
-                Suggestion: "Tell the user; the same peaks are in the ReciPro macro (Crystal.GetPowderPeaks)."));
+                // Suggestion: "Tell the user; the same peaks are in the ReciPro macro (Crystal.GetPowderPeaks).")); // 261218Cl 変更前
+                Suggestion: $"Tell the user; the same peaks can be computed in {McpApplication.Current.Title} on this computer.")); // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
         var withI = r.Origin == "public" || policy == "all";
         var c = r.CreateCrystal();
         var hex = CrystalGeometry.IsHexagonalAxes(c);

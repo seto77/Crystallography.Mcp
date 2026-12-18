@@ -21,7 +21,8 @@ public static class InputImport
     public static readonly McpToolEntry ImportInputTool = new(
         McpTools.MakeTool("import_input", "Import a user file",
             // "Read a crystal structure from a CIF file on this computer and return a crystal_id that every other tool accepts (simulate_saed, simulate_cbed, simulate_haadf, crystal_structure). " + // 261218Cl 変更前
-            "Read a crystal structure from a CIF file on this computer and return a crystal_id that every other tool accepts (simulate_saed, simulate_cbed, simulate_stem, crystal_structure). " + // 261218Cl 変更 (simulate_haadf を改名)
+            // "Read a crystal structure from a CIF file on this computer and return a crystal_id that every other tool accepts (simulate_saed, simulate_cbed, simulate_stem, crystal_structure). " + // 261218Cl 変更 (simulate_haadf を改名) // 261218Cl 変更前
+            "Read a crystal structure from a CIF file on this computer and return a crystal_id that the other tools of this server accept (crystal_structure, crystal_geometry and the calculations). " + // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
             "file_ref is an absolute local path (network paths are refused). If the file has several data blocks, pass block_index (1 = first). " +
             "A copy of the data block read is kept on this computer, so the crystal_id also works in later sessions (list_imported_crystals; forget_imported_crystal deletes it). " + // 261211Cl 追加 (機能 6)
             "Data from user files stay private by the user's setting: depending on it, this tool and the results computed from the crystal return everything, " +
@@ -237,7 +238,8 @@ public static class InputImport
         Crystal crystal = null;
         try { crystal = c2?.ToCrystal(); } catch (Exception e) { Console.Error.WriteLine($"{McpApplication.LogTag} import_input: {e.GetType().Name}"); }
         if (c2 == null || crystal == null)
-            throw Fail("CIF_PARSE_FAILED", "The file could not be read as a CIF crystal structure.", suggestion: "Open it in ReciPro (drag the file onto the main window) to see the problem.");
+            // throw Fail("CIF_PARSE_FAILED", "The file could not be read as a CIF crystal structure.", suggestion: "Open it in ReciPro (drag the file onto the main window) to see the problem."); // 261218Cl 変更前
+            throw Fail("CIF_PARSE_FAILED", "The file could not be read as a CIF crystal structure.", suggestion: $"Open it in {McpApplication.Current.Title} to see the problem."); // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
         var (A, B, C, Alpha, Beta, Gamma) = c2.CellOnlyValue;
         // if (!new[] { A, B, C, Alpha, Beta, Gamma }.All(x => double.IsFinite(x) && x > 0) || !(crystal.Volume > 0)) // 261211Cl 変更前 (角度の上限・体積の有限を見ていなかった)
         if (!new[] { A, B, C, Alpha, Beta, Gamma }.All(x => double.IsFinite(x) && x > 0) || !new[] { Alpha, Beta, Gamma }.All(x => x < 180)
@@ -249,7 +251,8 @@ public static class InputImport
                 suggestion: "The file needs _space_group_name_H-M_alt (or _symmetry_space_group_name_H-M) or _space_group_name_Hall; a number alone does not fix the setting.");
         if (skipped.Count > 0)
             throw Fail("CIF_UNKNOWN_ELEMENT", $"The element of {skipped.Count} atom site(s) could not be identified from _atom_site_type_symbol or the label.",
-                suggestion: "Fix the type symbols in the file (for example Fe2+ or Fe), or open it in ReciPro to check.");
+                // suggestion: "Fix the type symbols in the file (for example Fe2+ or Fe), or open it in ReciPro to check."); // 261218Cl 変更前
+                suggestion: $"Fix the type symbols in the file (for example Fe2+ or Fe), or open it in {McpApplication.Current.Title} to check."); // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
         if (crystal.Atoms.Length == 0)
             throw Fail("CIF_NO_ATOMS", "The CIF has no atom sites (_atom_site_fract_x/y/z).");
         if (crystal.Atoms.Count(a => !double.IsFinite(a.X) || !double.IsFinite(a.Y) || !double.IsFinite(a.Z) || !double.IsFinite(a.Occ) || a.Occ < 0) is var bad and > 0)
@@ -264,8 +267,10 @@ public static class InputImport
         // 261211Cl 追加 (作者の判断 12-11、codex 査読 r_geom): 型の記号の電荷 (Na1+・O2- など) は読み込みで捨て、全ての原子に中性原子の散乱因子を使う (以前からの仕様のまま)。黙らずに知らせる
         if (System.Text.RegularExpressions.Regex.IsMatch(block, @"(?m)(?:^|\s)[A-Z][a-z]?\d*[+-](?=\s|$)"))
             notes.Add(new McpNote("CIF_CHARGES_IGNORED",
-                "Some atom types in the file carry charges (such as Fe3+ or O2-); ReciPro reads every atom as neutral and uses neutral-atom scattering factors.",
-                "ファイルの原子の型に電荷 (Fe3+ や O2- など) があります。ReciPro は全ての原子を中性として読み、中性原子の散乱因子を使います。"));
+                // "Some atom types in the file carry charges (such as Fe3+ or O2-); ReciPro reads every atom as neutral and uses neutral-atom scattering factors.", // 261218Cl 変更前
+                "Some atom types in the file carry charges (such as Fe3+ or O2-); every atom is read as neutral and neutral-atom scattering factors are used.", // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
+                // "ファイルの原子の型に電荷 (Fe3+ や O2- など) があります。ReciPro は全ての原子を中性として読み、中性原子の散乱因子を使います。")); // 261218Cl 変更前
+                "ファイルの原子の型に電荷 (Fe3+ や O2- など) があります。全ての原子を中性として読み、中性原子の散乱因子を使います。")); // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
 
         return (c2, crystal);
     }
@@ -273,7 +278,8 @@ public static class InputImport
     /// <summary>return_policy に従って返す。crystal_structure も私有の結晶ではこれを返す (extra は文の後ろに足す)。
     /// 261211Cl 変更 (codex2 査読 r_import): 設定は呼ぶ側が応答ごとに 1 回だけ読んで渡す。格子は計算に使う値 (対称性で直した後)。strict は ADP の有無だけ</summary>
     // internal static ModelContextProtocol.Protocol.CallToolResult Respond(ResolvedCrystal r, Crystal crystal, string extra = null) // 261211Cl 変更前
-    public static ModelContextProtocol.Protocol.CallToolResult Respond(ResolvedCrystal r, Crystal crystal, string policy, string extra = null)
+    // public static ModelContextProtocol.Protocol.CallToolResult Respond(ResolvedCrystal r, Crystal crystal, string policy, string extra = null) // 261218Cl 変更前
+    internal static ModelContextProtocol.Protocol.CallToolResult Respond(ResolvedCrystal r, Crystal crystal, string policy, string extra = null) // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
     {
         // var policy = ResultStore.ReturnPolicy; // 261211Cl 変更前
         var (missing, total, aniso) = CrystalCatalog.AdpStats(crystal);
