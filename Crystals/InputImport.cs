@@ -20,7 +20,8 @@ public static class InputImport
 
     public static readonly McpToolEntry ImportInputTool = new(
         McpTools.MakeTool("import_input", "Import a user file",
-            "Read a crystal structure from a CIF file on this computer and return a crystal_id that every other tool accepts (simulate_saed, simulate_cbed, simulate_haadf, crystal_structure). " +
+            // "Read a crystal structure from a CIF file on this computer and return a crystal_id that every other tool accepts (simulate_saed, simulate_cbed, simulate_haadf, crystal_structure). " + // 261218Cl 変更前
+            "Read a crystal structure from a CIF file on this computer and return a crystal_id that every other tool accepts (simulate_saed, simulate_cbed, simulate_stem, crystal_structure). " + // 261218Cl 変更 (simulate_haadf を改名)
             "file_ref is an absolute local path (network paths are refused). If the file has several data blocks, pass block_index (1 = first). " +
             "A copy of the data block read is kept on this computer, so the crystal_id also works in later sessions (list_imported_crystals; forget_imported_crystal deletes it). " + // 261211Cl 追加 (機能 6)
             "Data from user files stay private by the user's setting: depending on it, this tool and the results computed from the crystal return everything, " +

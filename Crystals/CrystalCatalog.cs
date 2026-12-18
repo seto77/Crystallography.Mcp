@@ -185,7 +185,7 @@ public static class CrystalCatalog
 
     /// <summary>261211Cl 追加: 変位パラメータの無い席の数・席の数・異方性の席があるか。計算と同じ規則 (Dsf.BisoEffective: 値の無い B = NaN と負の B は 0) で数える</summary>
     // static (int Missing, int Total, bool Aniso) AdpStats(Crystal crystal) // 261211Cl 変更前
-    public static (int Missing, int Total, bool Aniso) AdpStats(Crystal crystal) // 261211Cl 変更: HAADF が変位パラメータの有無を見る
+    public static (int Missing, int Total, bool Aniso) AdpStats(Crystal crystal) // 261211Cl 変更: HAADF が変位パラメータの有無を見る (261218Cl: simulate_stem)
     {
         var atoms = crystal.Atoms;
         return (atoms.Count(a => a.Dsf.BisoEffective == 0), atoms.Length, atoms.Any(a => !a.Dsf.UseIso && a.Dsf.BisoEffective > 0));
@@ -327,8 +327,10 @@ public static class CrystalCatalog
             notes.Add(new McpNote("ADP_MISSING",
                 // "The imported structure has no atomic displacement parameters (Debye–Waller factors); dynamical intensities are computed for a static lattice (B = 0), which overestimates high-angle reflections. simulate_haadf needs them.", // 261211Cl 変更前
                 // "読み込んだ構造には原子変位パラメータ (Debye–Waller 因子) がありません。動力学強度は静止した格子 (B = 0) で計算するため、高角の反射を強めに見積もります。simulate_haadf には必要です。"));
-                "The imported structure has no atomic displacement parameters (Debye–Waller factors); intensities (dynamical or kinematical) are computed for a static lattice (B = 0), which overestimates high-angle reflections. simulate_haadf needs them.", // 261211Cl 変更
-                "読み込んだ構造には原子変位パラメータ (Debye–Waller 因子) がありません。強度 (動力学・運動学とも) は静止した格子 (B = 0) で計算するため、高角の反射を強めに見積もります。simulate_haadf には必要です。"));
+                // "The imported structure has no atomic displacement parameters (Debye–Waller factors); intensities (dynamical or kinematical) are computed for a static lattice (B = 0), which overestimates high-angle reflections. simulate_haadf needs them.", // 261211Cl 変更 // 261218Cl 変更前
+                // "読み込んだ構造には原子変位パラメータ (Debye–Waller 因子) がありません。強度 (動力学・運動学とも) は静止した格子 (B = 0) で計算するため、高角の反射を強めに見積もります。simulate_haadf には必要です。"));
+                "The imported structure has no atomic displacement parameters (Debye–Waller factors); intensities (dynamical or kinematical) are computed for a static lattice (B = 0), which overestimates high-angle reflections. Annular dark-field STEM (thermal diffuse scattering) needs them.", // 261218Cl 変更 (アプリの道具の名を書かない)
+                "読み込んだ構造には原子変位パラメータ (Debye–Waller 因子) がありません。強度 (動力学・運動学とも) は静止した格子 (B = 0) で計算するため、高角の反射を強めに見積もります。環状暗視野の STEM (熱散漫散乱) には必要です。"));
         else if (missing > 0)
             notes.Add(new McpNote("ADP_PARTIAL",
                 $"{missing} of {total} atom sites of the imported structure have no displacement parameters; B = 0 is used for them.",
