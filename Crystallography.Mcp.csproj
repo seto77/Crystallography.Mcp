@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 261218Cl 新規: 姉妹アプリ (ReciPro・PDIndexer・IPAnalyzer・CSManager) が共有する MCP サーバーの基盤
+       (stdio の保護と SDK の起動・道具の呼び出し・保存先と成果物・開示の規則・結晶の共通の道具・登録の窓)。
+       アプリ固有の値と道具の表は McpApplication / McpRegistration で受ける。依存は核 (Crystallography) だけ (Controls は参照しない)。
+       設計: ReciPro の .project-guidance/ReciPro/リポとフォルダの構造_MCP共有_261218.md (案 B: 独立リポ。リポ名 = アセンブリ名 = 名前空間) -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <LangVersion>15.0</LangVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Crystallography.Mcp</RootNamespace>
+    <Platforms>x64</Platforms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks><!-- McpHost の LibraryImport の生成コードが unsafe を含む -->
+    <TieredCompilation>true</TieredCompilation>
+    <TieredPGO>true</TieredPGO>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationUseCompatibleTextRendering>true</ApplicationUseCompatibleTextRendering>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**</DefaultItemExcludes><!-- 将来の tests/Crystallography.Mcp.Tests を本体に取り込まない -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Crystallography" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" /><!-- Core だけ (属性走査・Generic Host は使わない) -->
+    <PackageReference Include="Tomlyn" Version="2.11.2" /><!-- 登録の窓が Codex の config.toml を編集する -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Crystals\standard-crystals.json" LogicalName="Crystallography.Mcp.standard-crystals.json" /><!-- 標準の結晶の表 (別名・採るレコード・出典)。AMCSD.cdb4 はアプリが同梱する -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Crystallography\Crystallography.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ReciPro.Tests" /><!-- 登録の処理 (Setup) の試験 -->
+  </ItemGroup>
+
+</Project>
