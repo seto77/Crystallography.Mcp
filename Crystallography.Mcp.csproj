@@ -26,7 +26,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" /><!-- Core だけ (属性走査・Generic Host は使わない) -->
+    <!-- 261218Cl: <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" /> -->
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.5.0" /><!-- 261218Cl: MCP C# SDK 2.5.0 (adds net11.0) --><!-- Core だけ (属性走査・Generic Host は使わない) -->
     <PackageReference Include="Tomlyn" Version="2.11.2" /><!-- 登録の窓が Codex の config.toml を編集する -->
   </ItemGroup>
 
