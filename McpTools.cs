@@ -40,9 +40,9 @@ public sealed record McpToolEntry(Tool Tool, Func<McpArgs, CancellationToken, Va
 public static class McpTools
 {
     /// <summary>261218Cl 変更: 表はアプリの設定から (旧 static readonly の byName)</summary>
-    static Dictionary<string, McpToolEntry> byName => McpApplication.Current.ToolsByName;
+    static IReadOnlyDictionary<string, McpToolEntry> byName => McpApplication.Current.ToolsByName;
 
-    public static IList<Tool> Tools => [.. McpApplication.Current.Tools.Select(e => e.Tool)];
+    public static IList<Tool> Tools => [.. McpApplication.Current.ToolList.Select(e => e.Tool)];
 
     /// <summary>261211Cl 追加: Schema の JSON 文字列から道具を作る。入力は additionalProperties:false (未知の引数は拒む)</summary>
     public static Tool MakeTool(string name, string title, string description, string inputSchemaJson, bool readOnly, bool idempotent) => new()

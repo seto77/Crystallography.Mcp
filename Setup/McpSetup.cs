@@ -24,9 +24,11 @@ internal sealed record SetupPlan(Client Client, SetupState State, string FileNam
 internal static class McpSetup
 {
     // 261213Ch 追加。試験用のルートを指定した場合は実環境を探索しない。
-    private static string Find(Client client, string home)
+    // private static string Find(Client client, string home) // 261218Cl 変更前
+    private static string Find(McpRegistration app, Client client, string home)
     {
-        home ??= Environment.GetEnvironmentVariable("RECIPRO_MCP_SETUP_HOME");
+        // home ??= Environment.GetEnvironmentVariable("RECIPRO_MCP_SETUP_HOME"); // 261218Cl 変更前
+        home ??= Environment.GetEnvironmentVariable(app.SetupHomeEnvironmentVariable); // 261218Cl 変更 (codex2 査読 a5): 環境変数の名前はアプリから
         if (home != null && !Path.IsPathFullyQualified(home)) throw new InvalidDataException();
         string profile = home ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         if (client == Client.ClaudeCode)
@@ -131,7 +133,7 @@ internal static class McpSetup
     {
         try
         {
-            string path = Find(client, home);
+            string path = Find(app, client, home); // 261218Cl 変更: app
             if (path == "") return new(client, SetupState.Multiple);
             if (path == null || !SafePath(path)) return new(client, SetupState.Missing);
             var original = File.ReadAllBytes(path);
@@ -165,7 +167,7 @@ internal static class McpSetup
             catch (AbandonedMutexException) { }
             try
             {
-                if (Find(plan.Client, home) != path || !SafePath(path) || (plan.Exe != null && !CanRegister(plan.App, plan.Exe))) return false; // 261218Cl 変更: App
+                if (Find(plan.App, plan.Client, home) != path || !SafePath(path) || (plan.Exe != null && !CanRegister(plan.App, plan.Exe))) return false; // 261218Cl 変更: App
                 var acl = new FileSecurity();
                 acl.SetAccessRuleProtection(true, false);
                 acl.AddAccessRule(new FileSystemAccessRule(identity.User, FileSystemRights.FullControl, AccessControlType.Allow));

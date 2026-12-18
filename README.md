@@ -9,3 +9,16 @@ Shared MCP (Model Context Protocol) server infrastructure for ReciPro and its si
 
 Each application supplies its name, version, instructions and tool table through `McpApplication`.
 The library depends only on [Crystallography](https://github.com/seto77/Crystallography).
+
+## How it is used
+
+This repository is a submodule of each application, next to the Crystallography submodule:
+
+```
+<application>/
+  Crystallography/        (submodule)
+  Crystallography.Mcp/    (submodule, this repository)
+```
+
+`Crystallography.Mcp.csproj` refers to `..\Crystallography\Crystallography.csproj`, so it builds only inside such an application.
+It does not contain Crystallography as a submodule of its own.

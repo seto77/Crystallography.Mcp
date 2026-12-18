@@ -98,7 +98,8 @@ public partial class FormMcpSetup : Form
         string name = ClientName(client);
         // 261217Cl 変更: パスと変更の行の間の空行を省く (窓を詰めたので、変更の行が欄の下で切れないように)
         //preview.Text = $"{name}    ·    recipro    ·    {((Button)sender).Text}\r\n{plan.FileName}\r\n\r\n" +
-        preview.Text = $"{name}    ·    recipro    ·    {((Button)sender).Text}\r\n{plan.FileName}\r\n" +
+        // preview.Text = $"{name}    ·    recipro    ·    {((Button)sender).Text}\r\n{plan.FileName}\r\n" + // 261218Cl 変更前
+        preview.Text = $"{name}    ·    {app.Name}    ·    {((Button)sender).Text}\r\n{plan.FileName}\r\n" + // 261218Cl 変更 (codex2 査読 a5): 登録の名前はアプリから
             (plan.Current != null ? $"−   \"{plan.Current}\" --mcp\r\n" : "") +
             (plan.Exe != null ? $"+   \"{plan.Exe}\" --mcp" : "");
         if (plan.Current != null && !plan.CanRemove)
