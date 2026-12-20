@@ -58,7 +58,7 @@ partial class FormMcpMacros
         // body
         body.Name = "body";
         body.Location = new Point(8, 145);
-        body.Size = new Size(478, 150);
+        body.Size = new Size(478, 136); // 261220Cl 変更: 旧 150 (下の案内を 3 行にする)
         body.TabIndex = 2;
         body.Multiline = true;
         body.ReadOnly = true;
@@ -68,8 +68,8 @@ partial class FormMcpMacros
         Controls.Add(body);
         // notice
         notice.Name = "notice";
-        notice.Location = new Point(8, 298);
-        notice.Size = new Size(478, 34);
+        notice.Location = new Point(8, 284); // 261220Cl 変更: 旧 (8, 298)、高さ 34 (return_policy の条件を足した案内が、ロシア語で 3 行になる)
+        notice.Size = new Size(478, 48);
         notice.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(notice);
         // risk

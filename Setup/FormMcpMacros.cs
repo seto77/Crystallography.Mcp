@@ -56,18 +56,18 @@ public partial class FormMcpMacros : Form
             ? Localization.Loc(en: "Cannot be allowed: ", ja: "このマクロの実行は許可できません: ", de: "Kann nicht erlaubt werden: ", fr: "Autorisation impossible : ", es: "No se puede permitir: ", pt: "Não pode ser permitida: ",
                 it: "Non può essere consentita: ", ru: "Нельзя разрешить: ", zhHans: "无法允许：", zhHant: "無法允許：", ko: "허용할 수 없음: ") + m.Error
             : m.Header.ReturnsOutput ? Localization.Loc(
-                en: "Allowing this macro also allows what it prints to be sent to the AI.", ja: "このマクロを許可すると、print() の出力も AI アシスタントに渡るようになります。",
+                en: "Allowing this macro also allows what it prints to be sent to the AI (unless return_policy is strict).", ja: "このマクロを許可すると、print() の出力も AI アシスタントに渡るようになります (return_policy が strict のときを除く)。",
                 de: "Wenn Sie dieses Makro erlauben, darf auch seine Ausgabe (print) an die KI gesendet werden.", fr: "Autoriser cette macro autorise aussi l’envoi à l’IA de ce qu’elle affiche (print).",
                 es: "Al permitir esta macro, también permite enviar a la IA lo que imprime (print).", pt: "Ao permitir esta macro, você também permite enviar à IA o que ela imprime (print).",
                 it: "Consentendo questa macro, consenti anche di inviare all’IA ciò che stampa (print).", ru: "Разрешая этот макрос, вы разрешаете и отправку его вывода (print) ИИ.",
                 zhHans: "允许此宏即同时允许把它用 print 输出的内容发送给 AI。", zhHant: "允許此巨集即同時允許把它用 print 輸出的內容傳送給 AI。", ko: "이 매크로를 허용하면 print로 출력한 내용을 AI로 보내는 것도 허용하게 됩니다.")
             : Localization.Loc(
-                en: "What this macro prints stays on this computer. The line “# mcp-return: output” would send it to the AI.", ja: "print() の出力は PC に保存されるだけで、AI アシスタントには渡りません。渡すときは、マクロの先頭に「# mcp-return: output」の行を追加してください。",
-                de: "Die Ausgabe (print) dieses Makros bleibt auf diesem Computer. Mit der Zeile „# mcp-return: output“ wird sie an die KI gesendet.", fr: "Ce que cette macro affiche (print) reste sur cet ordinateur. La ligne « # mcp-return: output » l’envoie à l’IA.",
-                es: "Lo que imprime esta macro (print) se queda en este equipo. La línea «# mcp-return: output» lo envía a la IA.", pt: "O que esta macro imprime (print) fica neste computador. A linha “# mcp-return: output” o envia à IA.",
-                it: "Ciò che questa macro stampa (print) resta su questo computer. La riga «# mcp-return: output» lo invia all’IA.", ru: "Вывод этого макроса (print) остаётся на этом компьютере. Строка «# mcp-return: output» отправляет его ИИ.",
-                zhHans: "此宏用 print 输出的内容保留在本机。写上“# mcp-return: output”行后会发送给 AI。", zhHant: "此巨集用 print 輸出的內容保留在本機。寫上「# mcp-return: output」行後會傳送給 AI。",
-                ko: "이 매크로가 print로 출력한 내용은 이 컴퓨터에 남습니다. “# mcp-return: output” 줄을 쓰면 AI로 전송됩니다.");
+                en: "What this macro prints stays on this computer. With the line “# mcp-return: output” it can be sent to the AI (unless return_policy is strict).", ja: "print() の出力は PC に保存されるだけで、AI アシスタントには渡りません。渡すときは、マクロの先頭に「# mcp-return: output」の行を追加してください (return_policy が strict のときは渡りません)。",
+                de: "Die Ausgabe (print) dieses Makros bleibt auf diesem Computer. Mit der Zeile „# mcp-return: output“ kann sie an die KI gesendet werden (außer bei return_policy strict).", fr: "Ce que cette macro affiche (print) reste sur cet ordinateur. La ligne « # mcp-return: output » permet de l’envoyer à l’IA (sauf si return_policy vaut strict).",
+                es: "Lo que imprime esta macro (print) se queda en este equipo. La línea «# mcp-return: output» permite enviarlo a la IA (salvo si return_policy es strict).", pt: "O que esta macro imprime (print) fica neste computador. A linha “# mcp-return: output” permite enviá-lo à IA (exceto se return_policy for strict).",
+                it: "Ciò che questa macro stampa (print) resta su questo computer. La riga «# mcp-return: output» consente di inviarlo all’IA (tranne se return_policy è strict).", ru: "Вывод этого макроса (print) остаётся на этом компьютере. Строка «# mcp-return: output» позволяет отправлять его ИИ (кроме случая, когда return_policy равен strict).",
+                zhHans: "此宏用 print 输出的内容保留在本机。写上“# mcp-return: output”行后可以发送给 AI（return_policy 为 strict 时除外）。", zhHant: "此巨集用 print 輸出的內容保留在本機。寫上「# mcp-return: output」行後可以傳送給 AI（return_policy 為 strict 時除外）。",
+                ko: "이 매크로가 print로 출력한 내용은 이 컴퓨터에 남습니다. “# mcp-return: output” 줄을 쓰면 AI로 보낼 수 있습니다 (return_policy가 strict이면 제외).");
     }
 
     private void List_ItemCheck(object sender, ItemCheckEventArgs e)
