@@ -57,7 +57,8 @@ public sealed record ResolvedCrystal(string CrystalId, string RecordKey, string 
     /// <summary>261211Cl 追加: 出典・条件は、標準の表にあればそれを、無ければ AMCSD のレコードから</summary>
     public string Citation => Material?.Citation ?? (Entry == null ? null : $"{Entry.Authors}, {Entry.Journal} (AMCSD {Entry.Key[6..]})");
     public double? TemperatureK => Material?.TemperatureK ?? Entry?.TemperatureK;
-    public double? PressureGpa => Material?.PressureGpa ?? Entry?.PressureGpa;
+    // public double? PressureGpa => Material?.PressureGpa ?? Entry?.PressureGpa; 変更前
+    public double? PressureGpa => Material?.PressureGpa ?? (Entry?.PressureUpperBound == true ? null : Entry?.PressureGpa); // 261220Ch
     /// <summary>261218Cl 追加 (codex2 repo_structure a4 §3.2): 標準の表の掌性 (右手・左手の別。無ければ null)。アプリの道具が Material を直接読まないように</summary>
     public string Handedness => Material?.Handedness;
 }
@@ -320,7 +321,7 @@ public static class CrystalCatalog
     /// <summary>261211Cl 追加: 利用者のファイルの結晶を登録する (import_input)。由来は user。
     /// このプロセスの間だけ持つ (読み直しは import_input をもう一度)。注記は名前・原本の番号を書かない。
     /// 261211Cl 変更 (codex2 査読 r_import): crystal_id = user:&lt;ファイルの SHA-256 とブロックの番号のハッシュの先頭 16 桁&gt;。
-    /// 内容のハッシュで ID を作ると、同じ構造を別のファイルから読んだときに既存の ID の出所・注記が黙って入れ替わっていた。同じ ID の 2 回目は最初の登録を返す</summary>
+    /// 内容のハッシュで ID を作ると、同じ構造を別のファイルから読んだときに既存の ID の出所・注記が黙って入れ替わっていた。再登録時は同じ ID でも最新の出所を使う (261220Ch)</summary>
     // internal static ResolvedCrystal RegisterUser(Crystal2 c, Crystal crystal, string source, string fileSha256, List<McpNote> notes) // 261211Cl 変更前
     // internal static ResolvedCrystal RegisterUser(Crystal2 c, Crystal crystal, string source, string fileSha256, int blockNumber, List<McpNote> notes) // 261212Ch 変更前
     public static ResolvedCrystal RegisterUser(Crystal2 c, Crystal crystal, string source, string fileSha256, int blockNumber, List<McpNote> notes, string inputBlock = null, McpNote[] originalNotes = null) // 261212Ch
@@ -349,7 +350,8 @@ public static class CrystalCatalog
         // var id = "user:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{fileSha256}#{blockNumber}")))[..16]; // 261211Cl 変更 // 261211Cl 変更前 (機能 6: UserId へ。写しの読み直しも同じ式で確かめる)
         var id = UserId(fileSha256, blockNumber);
         // return resolved.GetOrAdd(id, _ => new ResolvedCrystal(id, "user", sha, c, null, "user", null, [.. notes], source, fileSha256)); // 261212Ch 変更前
-        return resolved.GetOrAdd(id, _ => new ResolvedCrystal(id, "user", sha, c, null, "user", null, originalNotes ?? [.. notes], source, fileSha256, inputBlock, blockNumber)); // 261212Ch
+        // return resolved.GetOrAdd(id, _ => new ResolvedCrystal(id, "user", sha, c, null, "user", null, originalNotes ?? [.. notes], source, fileSha256, inputBlock, blockNumber)); // 261212Ch 変更前
+        return resolved[id] = new ResolvedCrystal(id, "user", sha, c, null, "user", null, originalNotes ?? [.. notes], source, fileSha256, inputBlock, blockNumber); // 261220Ch
     }
 
     /// <summary>261211Cl 追加 (機能 6): 利用者の結晶の ID = user:&lt;(ファイルの SHA-256, ブロックの番号) のハッシュの先頭 16 桁&gt;</summary>
@@ -366,7 +368,10 @@ public static class CrystalCatalog
         // if (resolved.TryGetValue(crystalId, out var r)) return r; // 261211Cl 変更前 (機能 6: 別の接続が忘れた結晶を使い続けていた)
         if (resolved.TryGetValue(crystalId, out var r))
         {
-            if (!UserCrystals.Forgotten(crystalId)) return r;
+            // if (!UserCrystals.Forgotten(crystalId)) return r;
+            // 261220Ch: 別の接続で削除して同じ ID で再登録した場合も、次の計算に現在の出所を渡す。
+            if (r.Origin != "user") return r;
+            if (UserCrystals.Restore(crystalId, field, r) is { } current) return current;
             ForgetUser(crystalId); // 別の接続が forget_imported_crystal で消した
             throw new McpToolException(new McpError("UNKNOWN_CRYSTAL_ID", $"The crystal '{crystalId}' has been forgotten (forget_imported_crystal).", field,
                 Suggestion: "Call import_input with the file again if it is still needed."));
@@ -543,7 +548,8 @@ public static class CrystalCatalog
             "or English mineral name (\"corundum\", \"forsterite\"). Translate other languages to the English mineral name. " +
             "resolution: exact (one phase; candidates[0] is the recommended record, the rest are other records of the same phase), " +
             "ambiguous (several phases, one candidate each: ask the user which is meant) or not_found (see did_you_mean). " +
-            "Records are ranked: measured (not model) structures, near temperature_k/pressure_gpa (room conditions if omitted), standard crystals, " +
+            // "Records are ranked: measured (not model) structures, near temperature_k/pressure_gpa (room conditions if omitted), standard crystals, " + 変更前
+            "For a unique exact match to a standard crystal key, record ID or alias, the preferred record comes first, even when temperature or pressure is specified. Other records are ranked by measured rather than model structures, proximity to temperature_k/pressure_gpa (room conditions if omitted), " + // 261220Ch
             "with displacement parameters, integer composition, fewer elements, newer. Pass notes[] on to the user.",
             """
             {
@@ -576,7 +582,8 @@ public static class CrystalCatalog
         double dist(Hit h)
         {
             var t = h.Material?.TemperatureK ?? h.Entry?.TemperatureK ?? 298;
-            var p = h.Material?.PressureGpa ?? h.Entry?.PressureGpa ?? 0;
+            // var p = h.Material?.PressureGpa ?? h.Entry?.PressureGpa ?? 0; 変更前
+            var p = h.Material?.PressureGpa ?? (h.Entry?.PressureUpperBound == true ? null : h.Entry?.PressureGpa) ?? 0; // 261220Ch
             var (dt, dp) = (Math.Abs(t - t0), Math.Abs(p - p0));
             return dt <= 25 && dp <= 0.1 ? 0 : 1 + dt / 100 + dp;
         }
@@ -701,7 +708,8 @@ public static class CrystalCatalog
             var n = phases[0].Ranked.Count;
             if (n > 1 && top.Material == null && top.Entry is { } e)
             {
-                var cond = string.Join(", ", new[] { e.TemperatureK is { } t ? $"T = {t:0.#} K" : null, e.PressureGpa is { } p ? $"P = {p:0.####} GPa" : null }.Where(x => x != null));
+                // var cond = string.Join(", ", new[] { e.TemperatureK is { } t ? $"T = {t:0.#} K" : null, e.PressureGpa is { } p ? $"P = {p:0.####} GPa" : null }.Where(x => x != null)); 変更前
+                var cond = string.Join(", ", new[] { e.TemperatureK is { } t ? $"T = {t:0.#} K" : null, e.PressureGpa is { } p ? $"P {(e.PressureUpperBound ? "<" : "=")} {p:0.####} GPa" : null }.Where(x => x != null)); // 261220Ch
                 var why = $"{(e.IsModel ? "model structure" : "measured")}{(cond.Length > 0 ? ", " + cond : ", conditions not stated (taken as room conditions)")}{(e.HasAdp ? ", with displacement parameters" : ", no displacement parameters")}";
                 var whyJa = $"{(e.IsModel ? "構造モデル" : "測定に基づく構造")}、{(cond.Length > 0 ? cond : "測定条件の記載なし (室温・常圧と仮定)")}、{(e.HasAdp ? "原子変位パラメータあり" : "原子変位パラメータなし")}";
                 notes.Add(new McpNote("RECORD_CHOSEN",

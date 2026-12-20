@@ -28,18 +28,6 @@ public static class UserCrystals
 
     static string Stem(Match m) => Path.Combine(Dir, m.Groups[1].Value);
 
-    /// <summary>書き終えてから正式の名にする (別の ReciPro --mcp と同時に書いても、読む側が半端なファイルを見ない)</summary>
-    static void WriteAtomic(string path, byte[] bytes)
-    {
-        var partial = $"{path}.{Environment.ProcessId}.partial";
-        try
-        {
-            File.WriteAllBytes(partial, bytes);
-            File.Move(partial, path, overwrite: true);
-        }
-        finally { try { File.Delete(partial); } catch (Exception) { } }
-    }
-
     static string Str(JsonNode n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 
     /// <summary>import_input の後で呼ぶ。保存できなければ false (読み込みは失敗にしない。この接続では使える)。
@@ -79,8 +67,9 @@ public static class UserCrystals
                     ["atom_sites"] = total,
                     ["adp"] = missing == total ? "none" : aniso ? "anisotropic" : "isotropic",
                 };
-                WriteAtomic(stem + ".cif", cif);
-                try { WriteAtomic(stem + ".json", Encoding.UTF8.GetBytes(meta.ToJsonString())); }
+                // 261220Ch: ResultStore と同じ排他作成・失敗時の後始末を使用。
+                ResultStore.Replace(stem + ".cif", cif, retry: false);
+                try { ResultStore.Replace(stem + ".json", Encoding.UTF8.GetBytes(meta.ToJsonString()), retry: false); }
                 catch (Exception) { if (!hadSummary) try { File.Delete(stem + ".cif"); } catch (Exception) { } throw; }
                 if (!File.Exists(stem + ".cif")) // 写しと要約の間に別の接続が forget した。要約だけを残さない
                 {
@@ -95,16 +84,14 @@ public static class UserCrystals
         catch (Exception e) { Console.Error.WriteLine($"{McpApplication.LogTag} could not keep the imported crystal ({e.GetType().Name})."); return false; }
     }
 
-    /// <summary>この接続で使っている利用者の結晶を、別の接続が忘れたか (写しがあったのに、もう要約が無い)</summary>
-    // public static bool Forgotten(string crystalId) => // 261218Cl 変更前
-    internal static bool Forgotten(string crystalId) => // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
-        kept.ContainsKey(crystalId) && rxId.Match(crystalId) is { Success: true } m && !(File.Exists(Stem(m) + ".json") && File.Exists(Stem(m) + ".cif"));
-
     /// <summary>このプロセスで知らない user: の ID を、残した写しから読み直す。写しが無い・壊れている・ID が合わないときは null。
     /// 登録する前に、要約の型・ID の作り方 (ファイルの SHA-256 とブロックの番号から)・写しの SHA-256 を確かめる</summary>
     // public static ResolvedCrystal Restore(string crystalId, string field = "/crystal_id") // 261218Cl 変更前
-    internal static ResolvedCrystal Restore(string crystalId, string field = "/crystal_id") // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
+    // internal static ResolvedCrystal Restore(string crystalId, string field = "/crystal_id")
+    internal static ResolvedCrystal Restore(string crystalId, string field = "/crystal_id", ResolvedCrystal cached = null) // 261220Ch
     {
+        // ワーカーに直接渡した結晶と保存できなかった結晶は、このプロセスのものを使う。
+        if (cached != null && !kept.ContainsKey(crystalId)) return cached;
         if (rxId.Match(crystalId) is not { Success: true } m) return null;
         var stem = Stem(m);
         JsonNode meta;
@@ -230,11 +217,14 @@ public static class UserCrystals
               "additionalProperties": false
             }
             """, readOnly: false, idempotent: true, destructive: true), // 261220Cl 変更: destructive
-        (args, ct) => ValueTask.FromResult(Forget(args.String("crystal_id", 21, 21, required: true))),
+        // (args, ct) => ValueTask.FromResult(Forget(args.String("crystal_id", 21, 21, required: true))), 変更前
+        (args, ct) => ValueTask.FromResult(Forget(args.String("crystal_id", 21, 21, required: true), ct)), // 261220Ch
         ["crystal_id"]);
 
-    static ModelContextProtocol.Protocol.CallToolResult Forget(string crystalId)
+    // static ModelContextProtocol.Protocol.CallToolResult Forget(string crystalId) 変更前
+    static ModelContextProtocol.Protocol.CallToolResult Forget(string crystalId, System.Threading.CancellationToken ct = default) // 261220Ch
     {
+        ct.ThrowIfCancellationRequested(); // 261220Ch
         if (rxId.Match(crystalId) is not { Success: true } m)
             throw new McpToolException(new McpError("INVALID_ARGUMENT", "Only crystals imported from the user's files (user: ids) can be forgotten.", "/crystal_id",
                 Expected: "user: followed by 16 hexadecimal digits"));
@@ -242,11 +232,23 @@ public static class UserCrystals
         // 261220Cl 変更 (codex2 a32 §2-4・a34 §B-6): crystal_structure が書いた構造のファイルも消す。書いたときから変わったもの (利用者が編集した) と、ほかのファイルは残す
         var structure = StructureFolder(crystalId);
         var left = new List<string>();
+        // 261220Ch: 利用者独自の一時ファイル名を返さない。旧版の連番、新版の GUID は生成した書式だけを通す。
+        int unverified = 0;
+        const string suffix = @"(?:\.(?:[0-9]{1,10}|[a-f0-9]{32}))?\.partial\z";
         var existed = Locked(crystalId, () =>
         {
+            ct.ThrowIfCancellationRequested(); // 261220Ch: ロック待ちの間の取り消し
             var any = File.Exists(stem + ".json") || File.Exists(stem + ".cif");
             if (any) File.Delete(stem + ".json"); // 要約を先に消す (写しだけ残っても一覧・読み直しの対象にならない)
             if (any) File.Delete(stem + ".cif");
+            // 261220Ch: 写しや出所の情報が残ったときも名前を返す。
+            if (Directory.Exists(Dir))
+                foreach (var file in Directory.EnumerateFiles(Dir, m.Groups[1].Value + ".*.partial"))
+                {
+                    var name = Path.GetFileName(file);
+                    if (Regex.IsMatch(name, @"\A" + m.Groups[1].Value + @"\.(?:json|cif)" + suffix)) left.Add(@"crystals\" + name);
+                    else unverified++;
+                }
             if (!Directory.Exists(structure)) return any;
             foreach (var name in StructureFiles)
             {
@@ -259,16 +261,24 @@ public static class UserCrystals
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { left.Add(name); } // ほかのアプリが開いている
             }
-            if (left.Count == 0) File.Delete(Path.Combine(structure, WrittenFile));
+            // 261220Ch: 旧版や中断時の一時ファイルは帰属を確認できないので名前を報告する。
+            foreach (var file in Directory.EnumerateFiles(structure, "*.partial"))
+            {
+                var name = Path.GetFileName(file);
+                if (Regex.IsMatch(name, @"\A(?:structure\.cif|atoms\.csv|written\.json)" + suffix)) left.Add(name);
+                else unverified++;
+            }
+            if (left.Count == 0 && unverified == 0) File.Delete(Path.Combine(structure, WrittenFile));
             if (!Directory.EnumerateFileSystemEntries(structure).Any()) Directory.Delete(structure);
             return any;
         });
         kept.TryRemove(crystalId, out _);
         var known = CrystalCatalog.ForgetUser(crystalId);
-        return McpTools.Ok(new JsonObject { ["crystal_id"] = crystalId, ["forgotten"] = existed || known, ["files_left"] = new JsonArray([.. left.Select(x => (JsonNode)x)]) },
+        return McpTools.Ok(new JsonObject { ["crystal_id"] = crystalId, ["forgotten"] = existed || known, ["unverified_partial_count"] = unverified, ["files_left"] = new JsonArray([.. left.Select(x => (JsonNode)x)]) },
             (existed || known ? $"Forgot {crystalId}: the files kept for it were deleted and the id is no longer accepted. Results already computed from it were kept."
                 : $"{crystalId} was not kept on this computer; nothing to forget.")
-            + (left.Count > 0 ? $" Not deleted, because the file was changed after {McpApplication.Current.Title} wrote it or is in use: {string.Join(", ", left)} in structures\\{Path.GetFileName(structure)}." : ""));
+            + (unverified > 0 ? $" Unrecognized temporary files left on this computer: {unverified}." : "") // 261220Ch
+            + (left.Count > 0 ? $" Files left (changed, in use or unverified temporary files): {string.Join(", ", left)}. Names without a folder are in structures\\{Path.GetFileName(structure)}." : ""));
     }
 
     #region crystal_structure が書いたファイル (261220Cl 追加)
@@ -286,7 +296,7 @@ public static class UserCrystals
     {
         var o = Written(folder) ?? [];
         foreach (var f in files) o[f.RelativePath] = f.Sha256;
-        WriteAtomic(Path.Combine(folder, WrittenFile), Encoding.UTF8.GetBytes(o.ToJsonString()));
+        ResultStore.Replace(Path.Combine(folder, WrittenFile), Encoding.UTF8.GetBytes(o.ToJsonString()), retry: false);
     }
     #endregion
 }

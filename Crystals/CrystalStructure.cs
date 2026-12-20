@@ -15,9 +15,9 @@ public static class CrystalStructure
 {
     public static readonly McpToolEntry CrystalStructureTool = new(
         McpTools.MakeTool("crystal_structure", "Crystal structure",
-            "Describe a crystal_id from resolve_crystal: unit cell (Å, degrees), volume, density, space group, and the atom sites " +
+            "Describe a crystal_id from resolve_crystal or import_input: unit cell (Å, degrees), volume, density, space group, and the atom sites " +
             "(fractional coordinates, occupancy, Wyckoff letter, multiplicity, site symmetry, displacement parameters in Å²). " +
-            "Also writes the structure as a CIF file and the atom table as CSV; their paths are returned. Answers at once (no job).",
+            "Writes a CIF and an atom table (CSV) in the local MCP folder. For imported crystals, their paths and the atom table are returned only with return_policy \"all\". Answers at once (no job).",
             """
             {
               "type": "object",
@@ -27,11 +27,12 @@ public static class CrystalStructure
               "required": ["crystal_id"],
               "additionalProperties": false
             }
-            """, readOnly: true, idempotent: true),
-        (args, ct) => ValueTask.FromResult(Describe(args)),
+            """, readOnly: false, idempotent: true), // 261220Ch
+        (args, ct) => ValueTask.FromResult(Describe(args, ct)), // 261220Ch
         ["crystal_id"]);
 
-    static ModelContextProtocol.Protocol.CallToolResult Describe(McpArgs args)
+    // static ModelContextProtocol.Protocol.CallToolResult Describe(McpArgs args)
+    static ModelContextProtocol.Protocol.CallToolResult Describe(McpArgs args, System.Threading.CancellationToken ct = default) // 261220Ch
     {
         var r = CrystalCatalog.Get(args.String("crystal_id", 1, 160, required: true));
         var c = r.CreateCrystal();
@@ -77,18 +78,28 @@ public static class CrystalStructure
         // if (!File.Exists(csvPath))
         //     ResultStore.WriteCsv(dir, "atoms", table, "atoms.csv");
         // 261220Cl 変更 (codex2 a34 §B-6): 利用者の結晶は、削除 (forget_imported_crystal) と重ならないように順番に行い、書いたファイルのハッシュを残す
-        List<McpArtifact> write()
+        // List<McpArtifact> write() // 261220Ch 変更前
+        void write() // 261220Ch: 2 ファイル目が失敗しても 1 ファイル目の照合に使えるよう、都度記録する
         {
-            List<McpArtifact> made = [];
-            if (!File.Exists(cifPath)) made.Add(ResultStore.Write(dir, "cif", "structure", "chemical/x-cif", "structure.cif", Encoding.UTF8.GetBytes(ConvertCrystalData.ConvertToCIF(c))));
-            if (!File.Exists(csvPath)) made.Add(ResultStore.WriteCsv(dir, "atoms", table, "atoms.csv"));
-            return made;
+            ct.ThrowIfCancellationRequested(); // 261220Ch: ロック待ちの間の取り消しも反映する。
+            if (!File.Exists(cifPath))
+            {
+                var cif = ResultStore.Write(dir, "cif", "structure", "chemical/x-cif", "structure.cif", Encoding.UTF8.GetBytes(ConvertCrystalData.ConvertToCIF(c)));
+                if (r.Origin == "user") UserCrystals.RecordWritten(dir, [cif]);
+            }
+            ct.ThrowIfCancellationRequested(); // 261220Ch
+            if (!File.Exists(csvPath))
+            {
+                var csv = ResultStore.WriteCsv(dir, "atoms", table, "atoms.csv");
+                if (r.Origin == "user") UserCrystals.RecordWritten(dir, [csv]);
+            }
         }
         if (r.Origin == "user")
             UserCrystals.Locked(r.CrystalId, () =>
             {
                 CrystalCatalog.Get(r.CrystalId); // 待っている間に削除されていたら、ここで断る
-                if (write() is { Count: > 0 } made) UserCrystals.RecordWritten(dir, made);
+                // if (write() is { Count: > 0 } made) UserCrystals.RecordWritten(dir, made); 変更前
+                write(); // 261220Ch
                 return true;
             });
         else write();

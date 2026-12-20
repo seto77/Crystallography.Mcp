@@ -85,14 +85,36 @@ public static class ResultStore
         }
     }
 
+    // 261220Ch 追加: 他の書き手の一時ファイルを上書き・削除せず、書き込みと置換の失敗の両方で片付ける。
+    static void WriteAtomic(string final, Action<FileStream> write, bool overwrite, int bufferSize = 4096)
+    {
+        var partial = $"{final}.{Guid.NewGuid():N}.partial"; // 261220Ch: 自分が作った一時ファイルだけを片付ける
+        bool created = false;
+        try
+        {
+            using (var stream = new FileStream(partial, FileMode.CreateNew, FileAccess.Write, FileShare.None, bufferSize))
+            {
+                created = true;
+                write(stream);
+            }
+            File.Move(partial, final, overwrite);
+        }
+        catch
+        {
+            if (created) try { File.Delete(partial); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            throw;
+        }
+    }
+
     /// <summary>成果物を書く。書き終えてから正式の名にする</summary>
     public static McpArtifact Write(string dir, string id, string role, string mime, string fileName, byte[] bytes, JsonObject meta = null)
     {
         Directory.CreateDirectory(dir);
         var final = Path.Combine(dir, fileName);
-        var partial = final + ".partial";
-        File.WriteAllBytes(partial, bytes);
-        File.Move(partial, final, overwrite: false);
+        // var partial = final + ".partial";
+        // File.WriteAllBytes(partial, bytes);
+        // File.Move(partial, final, overwrite: false);
+        WriteAtomic(final, stream => stream.Write(bytes), overwrite: false); // 261220Ch
         return new McpArtifact(id, role, mime, fileName, bytes.Length, Convert.ToHexStringLower(SHA256.HashData(bytes)), meta);
     }
 
@@ -146,10 +168,10 @@ public static class ResultStore
 
         Directory.CreateDirectory(dir);
         var final = Path.Combine(dir, fileName);
-        var partial = final + ".partial";
+        // 261220Ch: numpy も同じ一時ファイルの管理を使い、配列は引き続き分割して書く。
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        long length;
-        using (var fs = new FileStream(partial, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 20))
+        long length = 0;
+        WriteAtomic(final, fs =>
         {
             void put(ReadOnlySpan<byte> s) { fs.Write(s); sha.AppendData(s); }
             put(pre); put(head);
@@ -161,8 +183,7 @@ public static class ResultStore
                 else put(MemoryMarshal.AsBytes(((double[])data).AsSpan((int)o, n)));
             }
             length = fs.Length;
-        }
-        File.Move(partial, final, overwrite: false);
+        }, overwrite: false, bufferSize: 1 << 20);
         return new McpArtifact(id, role, "application/x-npy", fileName, length, Convert.ToHexStringLower(sha.GetHashAndReset()), meta);
     }
 
@@ -193,8 +214,9 @@ public static class ResultStore
         for (int i = 0; ; i++)
             try
             {
-                File.WriteAllBytes(path + ".partial", bytes);
-                File.Move(path + ".partial", path, overwrite: true);
+                // File.WriteAllBytes(path + ".partial", bytes);
+                // File.Move(path + ".partial", path, overwrite: true);
+                WriteAtomic(path, stream => stream.Write(bytes), overwrite: true); // 261220Ch
                 return;
             }
             catch (Exception e) when (retry && i < 20 && e is IOException or UnauthorizedAccessException) { System.Threading.Thread.Sleep(100); }

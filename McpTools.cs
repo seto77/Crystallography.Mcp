@@ -59,7 +59,8 @@ public static class McpTools
     public static async ValueTask<CallToolResult> CallAsync(CallToolRequestParams p, CancellationToken ct)
     {
         if (p?.Name == null || !byName.TryGetValue(p.Name, out var entry))
-            return Error(new McpError("UNKNOWN_TOOL", $"Unknown tool '{Short(p?.Name)}'.", Suggestion: $"Use one of: {string.Join(", ", byName.Keys)}."));
+            // return Error(new McpError("UNKNOWN_TOOL", $"Unknown tool '{Short(p?.Name)}'.", Suggestion: $"Use one of: {string.Join(", ", byName.Keys)}.")); 変更前
+            throw new ModelContextProtocol.McpProtocolException($"Unknown tool '{Short(p?.Name)}'.", ModelContextProtocol.McpErrorCode.InvalidParams); // 261220Ch
         try
         {
             var args = new McpArgs(p.Arguments, entry.Allowed);

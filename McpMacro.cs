@@ -39,12 +39,13 @@ public sealed class MacroApprovals
     {
         try
         {
-            if (!File.Exists(path)) return new();
+            // if (!File.Exists(path)) return new(); // 261220Ch: アクセス拒否と未作成を区別
             var o = JsonNode.Parse(File.ReadAllText(path)).AsObject();
             var r = new MacroApprovals { Enabled = (bool)o["enabled"] };
             foreach (var m in o["macros"].AsArray()) r.allowed.Add(((string)m["name"], (string)m["sha256"]));
             return r;
         }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return new(); } // 261220Ch
         catch (Exception e) when (toChange && e is not (IOException or UnauthorizedAccessException)) { throw new InvalidDataException("macros.json is broken.", e); }
         catch (Exception e) when (!toChange)
         {

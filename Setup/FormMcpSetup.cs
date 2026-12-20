@@ -60,11 +60,12 @@ public partial class FormMcpSetup : Form
             if (plans.Any(p => p.FileName != null && !p.CanRegister))
                 notice.Text = Localization.Loc(
                     en: "Extract the full package to a permanent folder and reopen ReciPro.", ja: "ZIP の内容を一時フォルダー以外の場所にすべて展開し、ReciPro を起動し直してください。",
-                    de: "Alles in einen dauerhaften Ordner entpacken und ReciPro erneut öffnen.", fr: "Extrayez tout dans un dossier permanent et relancez ReciPro.",
-                    es: "Extraiga todo en una carpeta permanente y vuelva a abrir ReciPro.", pt: "Extraia tudo em uma pasta permanente e reabra o ReciPro.",
-                    it: "Estrai tutto in una cartella permanente e riapri ReciPro.", ru: "Распакуйте всё в постоянную папку и снова откройте ReciPro.",
-                    zhHans: "请完整解压到非临时文件夹并重新打开 ReciPro。", zhHant: "請完整解壓縮至非暫存資料夾並重新開啟 ReciPro。",
-                    ko: "임시 폴더가 아닌 곳에 모두 압축 해제한 후 ReciPro를 다시 여세요.").Replace("ReciPro", app.Title); // 261218Cl 変更: アプリの名前に
+                    // 261220Ch: 訳文を更新。
+                    de: "Entpacken Sie das ZIP-Archiv vollständig in einen dauerhaft verfügbaren Ordner und starten Sie ReciPro neu.", fr: "Extrayez tout le contenu de l’archive dans un dossier permanent, puis relancez ReciPro.",
+                    es: "Extraiga el paquete completo en una carpeta permanente y vuelva a abrir ReciPro.", pt: "Extraia o pacote completo em uma pasta permanente e reabra o ReciPro.",
+                    it: "Estrai tutti i file in una cartella permanente e riapri ReciPro.", ru: "Распакуйте весь архив в папку, где будет храниться ReciPro, и снова запустите программу.",
+                    zhHans: "请将压缩包完整解压到固定位置，然后重新启动 ReciPro。", zhHant: "請將整個套件解壓縮到固定的資料夾，再重新開啟 ReciPro。",
+                    ko: "임시 폴더가 아닌 곳에 압축을 모두 풀고 ReciPro를 다시 시작하세요.").Replace("ReciPro", app.Title); // 261218Cl 変更: アプリの名前に
         }
         // 261217Cl 変更前: 判定を FormMain.IsPortable に一本化し、OneDrive の案内の一文を足した
         //if (notice.Text.Length == 0 && File.Exists(Path.Combine(AppContext.BaseDirectory, "README-PORTABLE.txt")))
@@ -81,13 +82,15 @@ public partial class FormMcpSetup : Form
             notice.Text = Localization.Loc(
                 en: "If you move this folder, update the registration.\r\nIn OneDrive, choose “Always keep on this device” for this folder.",
                 ja: "このフォルダーを移動したら、登録を更新してください。\r\nOneDrive の中に置くときは、フォルダーを右クリックして「このデバイス上で常に保持する」を選んでください。",
-                de: "Nach einem Ordnerwechsel die Registrierung aktualisieren.\r\nIn OneDrive für diesen Ordner „Immer auf diesem Gerät beibehalten“ wählen.",
+                // 261220Ch: 訳文を更新。
+                de: "Wenn Sie den Ordner verschieben, aktualisieren Sie die Registrierung.\r\nWählen Sie für den Ordner in OneDrive „Immer auf diesem Gerät beibehalten“.",
                 fr: "Si vous déplacez ce dossier, mettez à jour l’enregistrement.\r\nDans OneDrive, choisissez « Toujours conserver sur cet appareil » pour ce dossier.",
                 es: "Si mueve esta carpeta, actualice el registro.\r\nEn OneDrive, elija «Mantenerlo siempre en este dispositivo» para esta carpeta.",
                 pt: "Se mover esta pasta, atualize o registro.\r\nNo OneDrive, escolha “Sempre manter neste dispositivo” para esta pasta.",
                 it: "Se sposti questa cartella, aggiorna la registrazione.\r\nIn OneDrive, scegli «Conserva sempre su questo dispositivo» per questa cartella.",
                 ru: "После перемещения папки обновите регистрацию.\r\nВ OneDrive выберите для этой папки «Всегда сохранять на этом устройстве».",
-                zhHans: "移动此文件夹后请更新注册。\r\n若放在 OneDrive 中，请将此文件夹设为“始终保留在此设备上”。",
+                // 261220Ch: 訳文を更新。
+                zhHans: "移动此文件夹后，请更新注册信息。\r\n若放在 OneDrive 中，请将此文件夹设为“始终保留在此设备上”。",
                 zhHant: "移動此資料夾後請更新註冊。\r\n若放在 OneDrive 中，請將此資料夾設為「永遠保留在此裝置上」。",
                 ko: "폴더를 옮기면 등록을 업데이트하세요.\r\nOneDrive에 두는 경우 이 폴더를 '항상 이 장치에 유지'로 설정하세요.");
         preview.Select(0, 0); // 261220Cl 追加: 開いたときに欄の文が全部選ばれて見えるのを防ぐ
@@ -132,11 +135,12 @@ public partial class FormMcpSetup : Form
         preview.ScrollToCaret();
         notice.Text = string.Format(Localization.Loc(
             en: "Quit {0} before applying. Existing settings files will be backed up.", ja: "{0} を終了してから適用してください。既存の設定ファイルはバックアップされます。",
-            de: "Beenden Sie {0} vor dem Anwenden. Vorhandene Einstellungsdateien werden gesichert.", fr: "Quittez {0} avant d’appliquer. Les fichiers de configuration existants seront sauvegardés.",
-            es: "Cierre {0} antes de aplicar. Se hará una copia de seguridad de los archivos de configuración existentes.", pt: "Feche o {0} antes de aplicar. Será feito um backup dos arquivos de configuração existentes.",
-            it: "Chiudi {0} prima di applicare. Verrà creato un backup dei file di impostazioni esistenti.", ru: "Закройте {0} перед применением. Для существующих файлов настроек будет создана резервная копия.",
-            zhHans: "请先退出 {0} 再应用。将备份现有的设置文件。", zhHant: "請先結束 {0} 再套用。將備份現有的設定檔。",
-            ko: "{0}을(를) 종료한 후 적용하세요. 기존 설정 파일은 백업됩니다."), name);
+            // 261220Ch: 訳文を更新。
+            de: "Beenden Sie {0} vor dem Anwenden. Vorhandene Einstellungsdateien werden gesichert.", fr: "Quittez {0} avant de cliquer sur « Appliquer ». Les fichiers de configuration existants seront sauvegardés.",
+            es: "Cierre {0} antes de pulsar «Aplicar». Se hará una copia de seguridad de los archivos de configuración existentes.", pt: "Feche {0} antes de clicar em “Aplicar”. Será feito um backup dos arquivos de configuração.",
+            it: "Chiudi {0} prima di premere «Applica». ReciPro farà un backup dei file di configurazione esistenti.", ru: "Перед применением изменений закройте {0}. Будут созданы резервные копии файлов настроек.",
+            zhHans: "请退出 {0}，再单击“应用”。程序会备份现有的设置文件。", zhHant: "請先結束 {0} 再套用。將備份現有的設定檔。",
+            ko: "{0} 앱을 종료한 뒤 적용하세요. 기존 설정 파일은 백업됩니다."), name);
         apply.Enabled = true;
     }
 
@@ -156,10 +160,11 @@ public partial class FormMcpSetup : Form
         string saved = Localization.Loc(
                 en: "Saved. Restart {0}.", ja: "設定を保存しました。{0} を起動し直してください。",
                 de: "Gespeichert. Starten Sie {0} neu.", fr: "Enregistré. Redémarrez {0}.",
-                es: "Guardado. Reinicie {0}.", pt: "Salvo. Reinicie o {0}.",
+                // 261220Ch: 訳文を更新。
+                es: "Guardado. Reinicie {0}.", pt: "Configurações salvas. Reinicie {0}.",
                 it: "Salvato. Riavvia {0}.", ru: "Сохранено. Перезапустите {0}.",
                 zhHans: "已保存。请重新启动 {0}。", zhHant: "已儲存。請重新啟動 {0}。",
-                ko: "저장했습니다. {0}을(를) 다시 시작하세요.");
+                ko: "저장했습니다. {0} 앱을 다시 시작하세요.");
         if (results.All(r => r.Saved)) notice.Text = string.Format(saved, Names(plans));
         else if (results.All(r => !r.Saved && r.Backup == null)) notice.Text = Failed;
         else
@@ -168,14 +173,15 @@ public partial class FormMcpSetup : Form
             notice.Text = "";
             string unverified = Localization.Loc( // 261220Cl 変更: 旧 preview.Text = …
                 en: "Could not verify the saved settings. Check the backup at", ja: "設定が正しく保存されたか確認できませんでした。次のバックアップを確認してください。",
-                de: "Gespeicherte Einstellungen nicht verifiziert. Prüfen Sie die Sicherungskopie.",
+                // 261220Ch: 訳文を更新。
+                de: "Die gespeicherten Einstellungen ließen sich nicht überprüfen. Prüfen Sie die folgende Sicherungskopie.",
                 fr: "Impossible de vérifier les paramètres enregistrés. Vérifiez la sauvegarde.",
-                es: "No se pudo verificar la configuración guardada. Revise la copia de seguridad.",
+                es: "No se pudo verificar la configuración guardada. Revise esta copia de seguridad.",
                 pt: "Não foi possível verificar as configurações salvas. Confira o backup.",
                 it: "Impossibile verificare le impostazioni salvate. Controlla il backup.",
-                ru: "Не удалось проверить сохранённые настройки. Проверьте резервную копию.",
-                zhHans: "无法验证保存的设置。请检查备份。", zhHant: "無法驗證已儲存的設定。請檢查備份。",
-                ko: "저장 결과를 확인할 수 없습니다. 백업을 확인하세요.");
+                ru: "Не удалось проверить сохранённые настройки. Проверьте резервную копию по указанному ниже пути.",
+                zhHans: "无法确认设置是否已正确保存。请检查以下备份文件。", zhHant: "無法確認設定是否已正確儲存。請檢查下列備份檔。",
+                ko: "저장한 설정을 검증하지 못했습니다. 아래 백업 파일을 확인하세요.");
             preview.Text = string.Join("\r\n", results.Select(r => r.Saved ? string.Format(saved, r.Name) : // 261220Cl 変更: アプリごとの結果
                 r.Name + " — " + (r.Backup == null ? Failed : unverified + "\r\n" + r.Backup)));
         }
@@ -195,7 +201,42 @@ public partial class FormMcpSetup : Form
     private void Macros_Click(object sender, EventArgs e)
     {
         using var window = new FormMcpMacros();
-        window.RefreshMacros(app);
+        // 261220Ch: 許可が実際には有効かもしれない。未許可とは表示しない。
+        try { window.RefreshMacros(app); }
+        // 261220Ch: 記録が壊れた場合だけ初期化の手順を示す。排他中は削除を勧めない。
+        catch (InvalidDataException)
+        {
+            MessageBox.Show(this, Localization.Loc(
+                en: "The macro permissions file is damaged. To start again with no macros allowed, move this file to a backup folder.",
+                ja: "許可の記録が壊れています。何も許可していない状態からやり直すには、次のファイルを別のフォルダーに移して保管してください。",
+                de: "Die Makrofreigaben sind beschädigt. Verschieben Sie die folgende Datei zur Sicherung in einen anderen Ordner, um ohne Freigaben neu zu beginnen.",
+                es: "El archivo de permisos de macros está dañado. Muévalo a una carpeta de respaldo para empezar de nuevo sin macros autorizadas.",
+                fr: "Le fichier des autorisations de macros est endommagé. Déplacez-le dans un dossier de sauvegarde pour repartir sans aucune macro autorisée.",
+                it: "Il file delle autorizzazioni delle macro è danneggiato. Spostarlo in una cartella di backup per ricominciare senza macro autorizzate.",
+                pt: "O ficheiro de permissões de macros está danificado. Mova-o para uma pasta de cópia de segurança para recomeçar sem macros autorizadas.",
+                ru: "Файл разрешений макросов повреждён. Чтобы начать заново без разрешённых макросов, переместите файл в папку резервных копий.",
+                zhHans: "宏权限文件已损坏。要从未授权任何宏的状态重新开始，请将该文件移到备份文件夹。",
+                zhHant: "巨集權限檔已損毀。若要從未授權任何巨集的狀態重新開始，請將此檔案移至備份資料夾。",
+                ko: "매크로 권한 파일이 손상되었습니다. 허용된 매크로가 없는 상태에서 다시 시작하려면 다음 파일을 백업 폴더로 옮기세요.")
+                + "\r\n\r\n" + app.MacroApprovalFile, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, Localization.Loc(
+                en: "Could not read macros.json. Previous permissions may still be active.",
+                ja: "macros.json を読めません。以前の許可が有効な可能性があります。",
+                de: "macros.json konnte nicht gelesen werden. Frühere Berechtigungen können noch gelten.",
+                fr: "Lecture de macros.json impossible. Les autorisations précédentes peuvent rester actives.",
+                es: "No se pudo leer macros.json. Los permisos anteriores podrían seguir vigentes.",
+                pt: "Não foi possível ler macros.json. As permissões anteriores podem continuar ativas.",
+                it: "Impossibile leggere macros.json. Le autorizzazioni precedenti potrebbero essere ancora valide.",
+                ru: "Не удалось прочитать macros.json. Прежние разрешения могут оставаться в силе.",
+                zhHans: "无法读取 macros.json。以前的授权可能仍然有效。",
+                zhHant: "無法讀取 macros.json。先前的授權可能仍然有效。",
+                ko: "macros.json을 읽을 수 없습니다. 이전 권한이 여전히 유효할 수 있습니다."), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
         window.ShowDialog(this);
     }
 
@@ -225,16 +266,18 @@ public partial class FormMcpSetup : Form
         ko: "새 파일");
 
     // 261213Ch 追加。無効なボタンのツールチップに頼らず変更欄に表示する。
+    // 261220Ch: 移動後も残る設定を案内
     private static string ExtraSettings => Localization.Loc(
-        en: "This registration has additional settings and cannot be removed here.", ja: "この登録には追加の設定があるため、このウィンドウからは解除できません。",
-        de: "Wegen zusätzlicher Einstellungen können Sie diese Registrierung hier nicht entfernen.",
-        fr: "Les paramètres supplémentaires empêchent de supprimer cette inscription ici.",
-        es: "No puede quitar este registro aquí porque tiene ajustes adicionales.",
-        pt: "Este registro tem configurações adicionais e não pode ser removido aqui.",
-        it: "Non puoi rimuovere qui questa registrazione perché contiene impostazioni aggiuntive.",
-        ru: "Эту регистрацию нельзя удалить здесь из-за дополнительных настроек.",
-        zhHans: "此注册包含其他设置，无法在此移除。", zhHant: "此註冊含有其他設定，無法在此移除。",
-        ko: "추가 설정이 있어 여기서는 등록을 해제할 수 없습니다.");
+        en: "This registration has additional settings and cannot be removed here. Only the executable path is updated. After moving the app, check the working directory and whether the server is enabled.", ja: "この登録には追加の設定があるため、このウィンドウからは解除できません。 更新されるのは実行ファイルのパスだけです。移動後は作業フォルダーとサーバーが有効かどうかを確認してください。",
+        de: "Wegen zusätzlicher Einstellungen können Sie diese Registrierung hier nicht entfernen. Nur der Programmpfad wird aktualisiert. Prüfen Sie nach einem Umzug das Arbeitsverzeichnis und ob der Server aktiviert ist.",
+        // 261220Ch: 訳文を更新。
+        fr: "Cet enregistrement comporte des paramètres supplémentaires. Vous ne pouvez pas le supprimer ici. Seul le chemin de l’exécutable est mis à jour. Après un déplacement, vérifiez le dossier de travail et l’activation du serveur.",
+        es: "Este registro tiene ajustes adicionales y no se puede quitar aquí. Solo se actualiza la ruta del ejecutable. Tras mover la aplicación, compruebe el directorio de trabajo y si el servidor está habilitado.",
+        pt: "Este registro tem configurações adicionais e não pode ser removido aqui. Só o caminho do executável é atualizado. Após mover o aplicativo, verifique a pasta de trabalho e se o servidor está habilitado.",
+        it: "La registrazione contiene impostazioni aggiuntive e non può essere rimossa da qui. Si aggiorna solo il percorso dell’eseguibile. Dopo lo spostamento verificare la cartella di lavoro e se il server è abilitato.",
+        ru: "Эту регистрацию нельзя удалить здесь из-за дополнительных настроек. Обновляется только путь к программе. После переноса проверьте рабочую папку и включён ли сервер.",
+        zhHans: "此注册项包含其他设置，无法在此窗口中移除。 仅更新可执行文件的路径。移动后请检查工作目录及服务器是否已启用。", zhHant: "此註冊含有其他設定，無法在此移除。 僅更新執行檔的路徑。移動後請檢查工作目錄及伺服器是否已啟用。",
+        ko: "추가 설정이 있어 여기서는 등록을 해제할 수 없습니다. 실행 파일 경로만 업데이트됩니다. 이동 후 작업 폴더와 서버 활성화 여부를 확인하세요.");
 
     // 261213Ch 追加
     private static string UpdateText => Localization.Loc(
@@ -266,7 +309,8 @@ public partial class FormMcpSetup : Form
             ko: "설정 없음"),
         SetupState.Multiple => Localization.Loc(
             en: "Multiple settings files", ja: "設定ファイルが複数あります",
-            de: "Mehrere Konfigurationsdateien", fr: "Plusieurs fichiers de configuration",
+            // 261220Ch: 訳文を更新。
+            de: "Mehrere Einstellungsdateien", fr: "Plusieurs fichiers de configuration",
             es: "Varios archivos de configuración", pt: "Vários arquivos de configuração",
             it: "Più file di configurazione", ru: "Несколько файлов настроек",
             zhHans: "多个设置文件", zhHant: "多個設定檔",
@@ -302,15 +346,16 @@ public partial class FormMcpSetup : Form
         SetupState.Partial => Localization.Loc( // 261220Cl 追加
             en: "Partly registered", ja: "一部だけ登録済み",
             de: "Teilweise registriert", fr: "Partiellement enregistré",
-            es: "Registrado en parte", pt: "Parcialmente registrado",
+            // 261220Ch: 訳文を更新。
+            es: "Registro parcial", pt: "Parcialmente registrado",
             it: "Registrato in parte", ru: "Добавлено частично",
-            zhHans: "部分已注册", zhHant: "部分已註冊",
+            zhHans: "仅部分应用已注册", zhHant: "部分已註冊",
             ko: "일부만 등록됨"),
         _ => Localization.Loc(
             en: "Cannot edit safely", ja: "安全に編集できません",
-            de: "Keine sichere Änderung möglich", fr: "Modification risquée",
-            es: "No se puede editar con seguridad", pt: "Edição insegura",
-            it: "Modifica non sicura", ru: "Нельзя безопасно изменить",
+            de: "Keine sichere Änderung möglich", fr: "Impossible à modifier sans risque",
+            es: "No se puede editar con seguridad", pt: "Não é seguro editar",
+            it: "Modifica non sicura", ru: "Изменение небезопасно",
             zhHans: "无法安全编辑", zhHant: "無法安全編輯",
             ko: "안전하게 편집할 수 없음")
     };
