@@ -116,37 +116,37 @@
     <value>登録</value>
   </data>
   <data name="add0.ToolTip" xml:space="preserve">
-    <value>登録または更新の内容を確認します</value>
+    <value>登録または更新する内容を表示します。「適用」を押すと保存されます</value>
   </data>
   <data name="remove0.Text" xml:space="preserve">
     <value>解除</value>
   </data>
   <data name="remove0.ToolTip" xml:space="preserve">
-    <value>解除の内容を確認します</value>
+    <value>解除する内容を表示します。「適用」を押すと保存されます</value>
   </data>
   <data name="add1.Text" xml:space="preserve">
     <value>登録</value>
   </data>
   <data name="add1.ToolTip" xml:space="preserve">
-    <value>登録または更新の内容を確認します</value>
+    <value>登録または更新する内容を表示します。「適用」を押すと保存されます</value>
   </data>
   <data name="remove1.Text" xml:space="preserve">
     <value>解除</value>
   </data>
   <data name="remove1.ToolTip" xml:space="preserve">
-    <value>解除の内容を確認します</value>
+    <value>解除する内容を表示します。「適用」を押すと保存されます</value>
   </data>
   <data name="add2.Text" xml:space="preserve">
     <value>登録</value>
   </data>
   <data name="add2.ToolTip" xml:space="preserve">
-    <value>登録または更新の内容を確認します</value>
+    <value>登録または更新する内容を表示します。「適用」を押すと保存されます</value>
   </data>
   <data name="remove2.Text" xml:space="preserve">
     <value>解除</value>
   </data>
   <data name="remove2.ToolTip" xml:space="preserve">
-    <value>解除の内容を確認します</value>
+    <value>解除する内容を表示します。「適用」を押すと保存されます</value>
   </data>
   <data name="labelChanges.Text" xml:space="preserve">
     <value>変更内容</value>
@@ -155,36 +155,45 @@
     <value>パスを選択してコピーできます</value>
   </data>
   <data name="cloud.Text" xml:space="preserve">
-    <value>AI に返した計算結果はクラウドに送られる場合があります。</value>
+    <value>AI アシスタントに渡した情報は、クラウドに送られる場合があります。</value>
   </data>
   <data name="help.Text" xml:space="preserve">
     <value>使い方</value>
   </data>
   <data name="help.ToolTip" xml:space="preserve">
-    <value>オンラインの説明書を開きます</value>
+    <value>オンラインマニュアルを開きます</value>
+  </data>
+  <data name="macros.Text" xml:space="preserve">
+    <value>マクロ…</value>
+  </data>
+  <data name="macros.ToolTip" xml:space="preserve">
+    <value>AI アシスタントに実行を許可するマクロを選びます</value>
   </data>
   <data name="apply.Text" xml:space="preserve">
     <value>適用</value>
   </data>
   <data name="apply.ToolTip" xml:space="preserve">
-    <value>控えを作って変更を保存します</value>
+    <value>変更を保存します。元の設定ファイルはバックアップされます</value>
   </data>
   <data name="close.Text" xml:space="preserve">
     <value>閉じる</value>
   </data>
   <data name="close.ToolTip" xml:space="preserve">
-    <value>未適用の変更を破棄して閉じます</value>
+    <value>適用していない変更を破棄して閉じます</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
-    <value>Claude Code</value>
+    <value>Claude Desktop/Code</value>
   </data>
   <data name="client1.Text" xml:space="preserve">
-    <value>Codex</value>
+    <value>ChatGPT/Codex</value>
   </data>
   <data name="client2.Text" xml:space="preserve">
-    <value>Claude Desktop</value>
+    <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>操作を選ぶと変更内容を表示します。設定が見つからないときは「使い方」をご覧ください。</value>
+    <value>1. 使っている AI アシスタントの「登録」を押します。
+2. 変更内容を確かめ、AI アシスタントを終了してから「適用」を押します。
+3. AI アシスタントを起動し直します。
+「設定未検出」のときは、そのアプリを一度起動してから、このウィンドウを開き直してください。</value>
   </data>
 </root>

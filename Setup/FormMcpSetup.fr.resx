@@ -163,6 +163,12 @@
   <data name="help.ToolTip" xml:space="preserve">
     <value>Ouvrir le guide en ligne</value>
   </data>
+  <data name="macros.Text" xml:space="preserve">
+    <value>Macros…</value>
+  </data>
+  <data name="macros.ToolTip" xml:space="preserve">
+    <value>Choisir les macros enregistrées que l’IA peut exécuter</value>
+  </data>
   <data name="apply.Text" xml:space="preserve">
     <value>Appliquer</value>
   </data>
@@ -176,15 +182,18 @@
     <value>Fermer sans appliquer les changements en attente</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
-    <value>Claude Code</value>
+    <value>Claude Desktop/Code</value>
   </data>
   <data name="client1.Text" xml:space="preserve">
-    <value>Codex</value>
+    <value>ChatGPT/Codex</value>
   </data>
   <data name="client2.Text" xml:space="preserve">
-    <value>Claude Desktop</value>
+    <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>Choisissez une action pour vérifier les modifications. Si les paramètres sont introuvables, consultez le guide.</value>
+    <value>1. Cliquez sur « Enregistrer » en face de l’assistant IA que vous utilisez.
+2. Vérifiez les modifications, quittez l’assistant IA, puis cliquez sur « Appliquer ».
+3. Relancez l’assistant IA.
+« Paramètres introuvables » : l’application n’est pas installée ou n’a jamais été lancée.</value>
   </data>
 </root>

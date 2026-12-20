@@ -10,15 +10,19 @@ using System.Threading;
 namespace Crystallography.Mcp.Setup;
 
 // 261213Ch 追加
-internal enum Client { ClaudeCode, Codex, Desktop }
-internal enum SetupState { Missing, Multiple, Invalid, Conflict, Add, Update, Registered }
+// internal enum Client { ClaudeCode, Codex, Desktop } // 261220Cl 変更前
+// internal enum SetupState { Missing, Multiple, Invalid, Conflict, Add, Update, Registered } // 261220Cl 変更前
+internal enum Client { ClaudeCode, Codex, Desktop, Antigravity } // 261220Cl 変更: Antigravity (Google。アプリ・IDE・CLI が同じ mcp_config.json を読む) を追加
+internal enum SetupState { Missing, Multiple, Invalid, Conflict, Add, Update, Registered, Partial } // 261220Cl 変更: Partial = 1 行にまとめたアプリのうち一部だけ登録済み (行の状態だけに使う)
 
 // 261213Ch 追加。元のバイト列は確認から書き込みまでだけ保持。例外に内容を含めない。
 // internal sealed record SetupPlan(Client Client, SetupState State, string FileName = null, string Current = null, // 261218Cl 変更前
 //     string Exe = null, byte[] Original = null, byte[] Proposed = null, bool CanRegister = false, bool CanRemove = false);
 // 261218Cl 変更: App = 登録するアプリ (名前・exe の名前・同梱の必須ファイル)。Apply が同じ値で書き込みを検証する
 internal sealed record SetupPlan(Client Client, SetupState State, string FileName = null, string Current = null,
-    string Exe = null, byte[] Original = null, byte[] Proposed = null, bool CanRegister = false, bool CanRemove = false, McpRegistration App = null);
+    // string Exe = null, byte[] Original = null, byte[] Proposed = null, bool CanRegister = false, bool CanRemove = false, McpRegistration App = null); // 261220Cl 変更前
+    string Exe = null, byte[] Original = null, byte[] Proposed = null, bool CanRegister = false, bool CanRemove = false, McpRegistration App = null,
+    bool Create = false); // 261220Cl 追加: Create = 設定ファイルがまだ無いので作る
 
 // 261213Ch 追加
 internal static class McpSetup
@@ -36,6 +40,10 @@ internal static class McpSetup
         if (client == Client.Codex)
             return Path.Combine(home == null && Environment.GetEnvironmentVariable("CODEX_HOME") is string dir
                 ? dir : Path.Combine(profile, ".codex"), "config.toml");
+
+        // 261220Cl 追加: Google Antigravity のアプリ・IDE・CLI が共有する設定 (https://antigravity.google/docs/mcp/)
+        if (client == Client.Antigravity)
+            return Path.Combine(profile, ".gemini", "config", "mcp_config.json");
 
         string roaming = home != null ? Path.Combine(home, "AppData", "Roaming") :
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
@@ -56,7 +64,23 @@ internal static class McpSetup
             }
         }
         var found = candidates.Where(p => SafePath(p)).ToArray();
+        if (found.Length == 0) found = candidates.Where(p => SafePath(Path.GetDirectoryName(p), true)).ToArray(); // 261220Cl 追加: 設定ファイルがまだ無いときは、アプリのフォルダーのある所に作る
         return found.Length > 1 ? "" : found.FirstOrDefault();
+    }
+
+    /// <summary>261220Cl 追加: 設定ファイルがまだ無いとき、新しく作ってよいか (そのアプリのフォルダーがある = 入っている)。
+    /// Claude Code の .claude.json は初回の起動で必ず作られ、登録のほかの状態も持つので、こちらからは作らない。</summary>
+    private static bool CanCreate(Client client, string path)
+    {
+        string folder = Path.GetDirectoryName(path);
+        return client switch
+        {
+            Client.Codex or Client.Desktop => SafePath(folder, true),
+            // 共有の設定のフォルダー (config) か、Antigravity 自身のデータのフォルダー (antigravity・antigravity-cli など) があるとき
+            Client.Antigravity => SafePath(folder, true) || (SafePath(Path.GetDirectoryName(folder), true) &&
+                Directory.EnumerateDirectories(Path.GetDirectoryName(folder), "antigravity*").Any(d => SafePath(d, true))),
+            _ => false
+        };
     }
 
     // 261213Ch 追加。先祖から順に調べる。存在しない場合とアクセス拒否を区別する。
@@ -135,17 +159,36 @@ internal static class McpSetup
         {
             string path = Find(app, client, home); // 261218Cl 変更: app
             if (path == "") return new(client, SetupState.Multiple);
-            if (path == null || !SafePath(path)) return new(client, SetupState.Missing);
-            var original = File.ReadAllBytes(path);
+            // if (path == null || !SafePath(path)) return new(client, SetupState.Missing); // 261220Cl 変更前 (2 行)
+            // var original = File.ReadAllBytes(path);
+            bool create = path != null && !SafePath(path); // 261220Cl 追加: 設定ファイルがまだ無い
+            if (path == null || (create && !CanCreate(client, path))) return new(client, SetupState.Missing);
+            byte[] original = create ? [] : File.ReadAllBytes(path);
             bool allowed = !remove && CanRegister(app, exe); // 261218Cl 変更: app
-            var proposed = Registration.Edit(app, original, client == Client.Codex, allowed ? exe : null, out var registration, remove); // 261218Cl 変更: app
+            // var proposed = Registration.Edit(app, original, client == Client.Codex, allowed ? exe : null, out var registration, remove); // 261218Cl 変更: app。261220Cl 変更前
+            // 261220Cl 変更: 無い・空の JSON の設定は {} から始める (Antigravity は空のファイルを置くことがある)
+            bool blank = client != Client.Codex && System.Text.Encoding.UTF8.GetString(original).Trim('\uFEFF', ' ', '\t', '\r', '\n').Length == 0;
+            byte[] basis = blank ? "{}"u8.ToArray() : original;
+            var proposed = Registration.Edit(app, basis, client == Client.Codex, allowed ? exe : null, out var registration, remove);
+            if (proposed == basis) proposed = original;
             var old = registration.Command;
             var state = old == null ? SetupState.Add :
                 string.Equals(old, exe, StringComparison.OrdinalIgnoreCase) ? SetupState.Registered : SetupState.Update;
-            return new(client, state, path, old, remove ? null : exe, original, proposed, allowed, registration.CanRemove, app); // 261218Cl 変更: app
+            return new(client, state, path, old, remove ? null : exe, original, proposed, allowed, registration.CanRemove, app, create); // 261218Cl 変更: app。261220Cl 変更: create
         }
         catch (RegistrationConflict) { return new(client, SetupState.Conflict); }
         catch (Exception) { return new(client, SetupState.Invalid); }
+    }
+
+    /// <summary>261220Cl 追加: 1 行にまとめて見せるアプリ (Claude Desktop と Claude Code) の状態。入っていないアプリは数えない。
+    /// 問題のあるものを先に、次に「一部だけ登録済み」を示す (どのアプリがどうなのかは窓の欄に並べる)。</summary>
+    internal static SetupState Combine(IEnumerable<SetupPlan> plans)
+    {
+        var states = plans.Select(p => p.State).Where(s => s != SetupState.Missing).ToHashSet();
+        if (states.Count == 0) return SetupState.Missing;
+        foreach (var problem in new[] { SetupState.Invalid, SetupState.Multiple, SetupState.Conflict, SetupState.Update })
+            if (states.Contains(problem)) return problem;
+        return states.Count == 2 ? SetupState.Partial : states.Single(); // 残るのは Add と Registered
     }
 
     // 261213Ch 追加。控え付きの置換のみ。外部の変更を上書きするリトライや自動復旧はしない。
@@ -162,12 +205,30 @@ internal static class McpSetup
         try
         {
             using var identity = WindowsIdentity.GetCurrent();
-            using var gate = new Mutex(false, @"Global\ReciPro.McpSetup." + identity.User.Value); // 261218Cl 注: アプリをまたいで共通 (同じ設定ファイルを書く)。名前は旧版との排他のため変えない
+            // using var gate = new Mutex(false, @"Global\ReciPro.McpSetup." + identity.User.Value); // 261220Cl 変更前
+            using var gate = new Mutex(false, @"Global\Crystallography.McpSetup." + identity.User.Value); // アプリをまたいで共通 (同じ設定ファイルを書く)。261220Cl 変更: アプリに依らない名前 (前の名前の版は公開していない)
             try { if (!gate.WaitOne(0)) return false; }
             catch (AbandonedMutexException) { }
             try
             {
-                if (Find(plan.App, plan.Client, home) != path || !SafePath(path) || (plan.Exe != null && !CanRegister(plan.App, plan.Exe))) return false; // 261218Cl 変更: App
+                // if (Find(plan.App, plan.Client, home) != path || !SafePath(path) || (plan.Exe != null && !CanRegister(plan.App, plan.Exe))) return false; // 261218Cl 変更: App。261220Cl 変更前
+                if (Find(plan.App, plan.Client, home) != path || SafePath(path) == plan.Create || (plan.Exe != null && !CanRegister(plan.App, plan.Exe))) return false; // 261220Cl 変更: 作るときは、まだ無いこと
+                if (plan.Create) // 261220Cl 追加: 新しいファイルを作る (控えは無い。権限はフォルダーから受け継ぐ。先に誰かが作っていたら上書きしない)
+                {
+                    if (!CanCreate(plan.Client, path)) return false;
+                    Directory.CreateDirectory(Path.GetDirectoryName(path));
+                    using (var file = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                    {
+                        created = true;
+                        file.Write(plan.Proposed);
+                        file.Flush(true);
+                    }
+                    File.Move(temp, path, false);
+                    created = false;
+                    var made = File.ReadAllBytes(path);
+                    Registration.Edit(plan.App, made, plan.Client == Client.Codex, null, out var entry);
+                    return made.AsSpan().SequenceEqual(plan.Proposed) && entry.Command == plan.Exe;
+                }
                 var acl = new FileSecurity();
                 acl.SetAccessRuleProtection(true, false);
                 acl.AddAccessRule(new FileSystemAccessRule(identity.User, FileSystemRights.FullControl, AccessControlType.Allow));

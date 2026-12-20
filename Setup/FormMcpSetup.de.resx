@@ -163,6 +163,12 @@
   <data name="help.ToolTip" xml:space="preserve">
     <value>Online-Anleitung öffnen</value>
   </data>
+  <data name="macros.Text" xml:space="preserve">
+    <value>Makros…</value>
+  </data>
+  <data name="macros.ToolTip" xml:space="preserve">
+    <value>Gespeicherte Makros auswählen, die KI ausführen darf</value>
+  </data>
   <data name="apply.Text" xml:space="preserve">
     <value>Anwenden</value>
   </data>
@@ -176,15 +182,18 @@
     <value>Schließen und offene Änderungen verwerfen</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
-    <value>Claude Code</value>
+    <value>Claude Desktop/Code</value>
   </data>
   <data name="client1.Text" xml:space="preserve">
-    <value>Codex</value>
+    <value>ChatGPT/Codex</value>
   </data>
   <data name="client2.Text" xml:space="preserve">
-    <value>Claude Desktop</value>
+    <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>Wählen Sie eine Aktion, um die Änderungen zu prüfen. Bei fehlenden Einstellungen hilft die Anleitung.</value>
+    <value>1. Klicken Sie beim KI-Assistenten, den Sie verwenden, auf „Registrieren“.
+2. Prüfen Sie die Änderungen, beenden Sie den KI-Assistenten und klicken Sie auf „Anwenden“.
+3. Starten Sie den KI-Assistenten neu.
+„Keine Einstellungen“ bedeutet, dass die App nicht installiert ist oder noch nie gestartet wurde.</value>
   </data>
 </root>

@@ -292,26 +292,26 @@ public static class CrystalCatalog
             notes.Add(new McpNote("ADP_MISSING",
                 // $"{c.name} (AMCSD {num}) has no atomic displacement parameters (Debye–Waller factors); dynamical intensities are computed for a static lattice (B = 0), which overestimates high-angle reflections.", // 261211Cl 変更前 (粉末・運動学の道具にも出る)
                 // $"{c.name} (AMCSD {num}) には原子変位パラメータ (Debye–Waller 因子) がありません。動力学強度は静止した格子 (B = 0) で計算するため、高角の反射を強めに見積もります。"));
-                $"{c.name} (AMCSD {num}) has no atomic displacement parameters (Debye–Waller factors); intensities (dynamical or kinematical) are computed for a static lattice (B = 0), which overestimates high-angle reflections.", // 261211Cl 変更
-                $"{c.name} (AMCSD {num}) には原子変位パラメータ (Debye–Waller 因子) がありません。強度 (動力学・運動学とも) は静止した格子 (B = 0) で計算するため、高角の反射を強めに見積もります。"));
+                $"{c.name} (AMCSD {num}) has no atomic displacement parameters (Debye–Waller factors); intensities (dynamical or kinematical) are computed for a static lattice (B = 0), without the thermal damping, so intensities, especially of high-angle reflections, can differ from the real ones.", // 261211Cl 変更 // 261220Cl 変更 (codex2 a44): 動力学では強度の変わる向きは一律でない
+                $"{c.name} (AMCSD {num}) には原子変位パラメータがありません。静止格子 (B = 0) を仮定し、熱振動による散乱の減衰を考慮しないため、特に高角の反射の強度が実際と異なることがあります。"));
         else if (missing > 0)
             notes.Add(new McpNote("ADP_PARTIAL",
                 $"{c.name} (AMCSD {num}): {missing} of {total} atom sites have no displacement parameters; B = 0 is used for them.",
-                $"{c.name} (AMCSD {num}): {total} 席のうち {missing} 席に変位パラメータがありません。これらは B = 0 で計算します。"));
+                $"{c.name} (AMCSD {num}): {total} 個の原子サイトのうち {missing} 個には原子変位パラメータがありません。該当するサイトには B = 0 を仮定します。"));
         if (entry?.IsModel == true)
             notes.Add(new McpNote("MODEL_STRUCTURE",
                 $"{c.name} (AMCSD {num}) is a hypothetical or model structure, not a measured one: {entry.RecordNotes}",
-                $"{c.name} (AMCSD {num}) は測定ではなく、仮想・モデルの構造です: {entry.RecordNotes}"));
+                $"{c.name} (AMCSD {num}) は実測の構造ではなく、仮定に基づく構造モデルです: {entry.RecordNotes}"));
         // 261211Cl 追加: 原本の異方性 ADP の誤りを読み込みで直した (列の順・0 と書かれた従属の成分・別の席の値)
         if (c.note?.Contains("ReciPro: ", StringComparison.Ordinal) == true)
             notes.Add(new McpNote("ADP_REPAIRED",
                 $"{c.name} (AMCSD {num}): the anisotropic displacement parameters in the source record are inconsistent with the site symmetry and were repaired on reading. {c.note}",
-                $"{c.name} (AMCSD {num}): 原本の異方性変位パラメータが席の対称性と合わないため、読み込みで直しました (列の順・0 と書かれた従属の成分・別の席の値のいずれか)。"));
+                $"{c.name} (AMCSD {num}): データベースの異方性原子変位パラメータにサイト対称性と一致しない値があるため、読み込み時に補正しました (元の値の成分の順序、従属成分の値、サイトの割り当てのいずれかに誤りがあると判断しました)。"));
         // 261211Cl 追加: 席の対称性を 5 % を超えて破る異方性 ADP を、席の対称操作で平均した
         if (crystal.Atoms.Where(a => a.AdpSymmetrized).Select(a => a.Label).ToArray() is { Length: > 0 } sym)
             notes.Add(new McpNote("ADP_SYMMETRIZED",
                 $"{c.name} (AMCSD {num}): the anisotropic displacement parameters of {string.Join(", ", sym)} break the site symmetry in the source record and were averaged over the site-symmetry operations.",
-                $"{c.name} (AMCSD {num}): {string.Join(", ", sym)} の異方性変位パラメータが原本で席の対称性を破っているため、席の対称操作で平均しました。"));
+                $"{c.name} (AMCSD {num}): {string.Join(", ", sym)} の異方性原子変位パラメータがサイト対称性を満たしていないため、サイト対称性に従って各成分を平均しました。"));
         var r = new ResolvedCrystal($"{recordKey}@{sha[..16]}", recordKey, sha, c, m, "public", entry, [.. notes]);
         resolved.TryAdd(r.CrystalId, r);
         return r;
@@ -333,16 +333,16 @@ public static class CrystalCatalog
                 // "読み込んだ構造には原子変位パラメータ (Debye–Waller 因子) がありません。動力学強度は静止した格子 (B = 0) で計算するため、高角の反射を強めに見積もります。simulate_haadf には必要です。"));
                 // "The imported structure has no atomic displacement parameters (Debye–Waller factors); intensities (dynamical or kinematical) are computed for a static lattice (B = 0), which overestimates high-angle reflections. simulate_haadf needs them.", // 261211Cl 変更 // 261218Cl 変更前
                 // "読み込んだ構造には原子変位パラメータ (Debye–Waller 因子) がありません。強度 (動力学・運動学とも) は静止した格子 (B = 0) で計算するため、高角の反射を強めに見積もります。simulate_haadf には必要です。"));
-                "The imported structure has no atomic displacement parameters (Debye–Waller factors); intensities (dynamical or kinematical) are computed for a static lattice (B = 0), which overestimates high-angle reflections. Annular dark-field STEM (thermal diffuse scattering) needs them.", // 261218Cl 変更 (アプリの道具の名を書かない)
-                "読み込んだ構造には原子変位パラメータ (Debye–Waller 因子) がありません。強度 (動力学・運動学とも) は静止した格子 (B = 0) で計算するため、高角の反射を強めに見積もります。環状暗視野の STEM (熱散漫散乱) には必要です。"));
+                "The imported structure has no atomic displacement parameters (Debye–Waller factors); intensities (dynamical or kinematical) are computed for a static lattice (B = 0), without the thermal damping, so intensities, especially of high-angle reflections, can differ from the real ones. Annular dark-field STEM (thermal diffuse scattering) needs them.", // 261218Cl 変更 (アプリの道具の名を書かない)
+                "読み込んだ結晶構造には原子変位パラメータがありません。静止格子 (B = 0) を仮定し、熱振動による散乱の減衰を考慮しないため、特に高角の反射の強度が実際と異なることがあります。熱散漫散乱を含む環状暗視野 STEM 像の計算には、原子変位パラメータが必要です。"));
         else if (missing > 0)
             notes.Add(new McpNote("ADP_PARTIAL",
                 $"{missing} of {total} atom sites of the imported structure have no displacement parameters; B = 0 is used for them.",
-                $"読み込んだ構造の {total} 席のうち {missing} 席に変位パラメータがありません。これらは B = 0 で計算します。"));
+                $"読み込んだ結晶構造の原子サイト {total} 個のうち {missing} 個には原子変位パラメータがありません。該当するサイトには B = 0 を仮定します。"));
         if (crystal.Atoms.Where(a => a.AdpSymmetrized).Select(a => a.Label).ToArray() is { Length: > 0 } sym)
             notes.Add(new McpNote("ADP_SYMMETRIZED",
                 $"The anisotropic displacement parameters of {string.Join(", ", sym)} break the site symmetry in the file and were averaged over the site-symmetry operations.",
-                $"{string.Join(", ", sym)} の異方性変位パラメータがファイルで席の対称性を破っているため、席の対称操作で平均しました。"));
+                $"{string.Join(", ", sym)} の異方性原子変位パラメータがサイト対称性を満たしていないため、サイト対称性に従って各成分を平均しました。"));
         // var id = $"user:{sha[..16]}"; // 261211Cl 変更前 (3 行)
         // var r = new ResolvedCrystal(id, "user", sha, c, null, "user", null, [.. notes], source, fileSha256);
         // resolved[id] = r; // 同じ内容をもう一度読んだら、新しい出所で置き換える
@@ -703,10 +703,10 @@ public static class CrystalCatalog
             {
                 var cond = string.Join(", ", new[] { e.TemperatureK is { } t ? $"T = {t:0.#} K" : null, e.PressureGpa is { } p ? $"P = {p:0.####} GPa" : null }.Where(x => x != null));
                 var why = $"{(e.IsModel ? "model structure" : "measured")}{(cond.Length > 0 ? ", " + cond : ", conditions not stated (taken as room conditions)")}{(e.HasAdp ? ", with displacement parameters" : ", no displacement parameters")}";
-                var whyJa = $"{(e.IsModel ? "モデルの構造" : "測定の構造")}、{(cond.Length > 0 ? cond : "条件の記載なし (室温・常圧とみなした)")}、{(e.HasAdp ? "変位パラメータあり" : "変位パラメータなし")}";
+                var whyJa = $"{(e.IsModel ? "構造モデル" : "測定に基づく構造")}、{(cond.Length > 0 ? cond : "測定条件の記載なし (室温・常圧と仮定)")}、{(e.HasAdp ? "原子変位パラメータあり" : "原子変位パラメータなし")}";
                 notes.Add(new McpNote("RECORD_CHOSEN",
                     $"{e.Name}: AMCSD {e.Key[6..]} ({e.Authors}, {e.Journal}) was chosen from {n} records of this phase ({why}). Ask for another record, or give a temperature or pressure, if needed.",
-                    $"{e.Name}: この相の {n} 件のレコードから AMCSD {e.Key[6..]} ({e.Authors}, {e.Journal}) を選びました ({whyJa})。別のレコードや温度・圧力の指定が要れば伝えてください。"));
+                    $"{e.Name}: この相の登録データ {n} 件から、AMCSD {e.Key[6..]} ({e.Authors}, {e.Journal}) を選択しました ({whyJa})。別の構造を使う場合は、AMCSD の番号、または測定温度や圧力を指定してください。"));
             }
         }
         string label(ResolvedCrystal c) => $"{c.Record.name}{(c.Material?.Handedness is { } hd ? " (" + hd + ")" : "")} [{c.RecordKey}]";

@@ -46,6 +46,9 @@ public static class ResultStore
         }
     }
 
+    /// <summary>261220Cl 追加: 保存先の、利用者と AI アシスタントに見せる書き方 (利用者名を含む実際のパスは書かない)</summary>
+    public static string HomeLabel => McpApplication.Current is var app && string.IsNullOrEmpty(Environment.GetEnvironmentVariable(app.HomeEnvironmentVariable)) ? $"%LOCALAPPDATA%\\{app.Title}\\Mcp" : $"%{app.HomeEnvironmentVariable}%";
+
     public static string JobDirectory(string jobId) => Path.Combine(Home, "jobs", jobId);
 
     /// <summary>return_policy (by_origin / all / strict)。設定ファイル (RECIPRO_MCP_HOME\settings.json) だけで変える (MCP からは変えられない)。応答ごとに 1 回読む (呼ぶ側が値を渡し回す)。
@@ -67,10 +70,16 @@ public static class ResultStore
             var path = Path.Combine(Home, "settings.json");
             try
             {
-                if (!File.Exists(path) || JsonNode.Parse(File.ReadAllText(path))?["return_policy"] is not { } node) return "by_origin";
-                if (node.GetValue<string>() is var v && v is "all" or "strict" or "by_origin") return v;
+                // if (!File.Exists(path) || JsonNode.Parse(File.ReadAllText(path))?["return_policy"] is not { } node) return "by_origin"; // 261220Cl 変更前 (2 行)
+                // if (node.GetValue<string>() is var v && v is "all" or "strict" or "by_origin") return v;
+                // 261220Cl 変更 (codex2 a32 §1-2): 既定にするのは、ファイルが無いときと、オブジェクトに項目が無いときだけ。null・型違い・開けないときは strict
+                var settings = (JsonObject)JsonNode.Parse(File.ReadAllText(path)) ?? throw new InvalidDataException();
+                // if (!settings.TryGetPropertyValue("return_policy", out var node)) return "by_origin"; // 261220Cl 変更前: 項目名のつづりを間違えると、strict のつもりが by_origin になった (codex2 a44)
+                if (!settings.TryGetPropertyValue("return_policy", out var node) && settings.Count == 0) return "by_origin"; // 261220Cl 変更: 中身が空のときだけ既定
+                if (node?.GetValue<string>() is var v && v is "all" or "strict" or "by_origin") return v;
                 Console.Error.WriteLine(McpApplication.LogTag + " settings.json: unknown return_policy; using strict.");
             }
+            catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return "by_origin"; } // 261220Cl 追加
             catch (Exception e) { Console.Error.WriteLine($"{McpApplication.LogTag} settings.json could not be read ({e.GetType().Name}); using strict."); }
             return "strict";
         }
@@ -164,6 +173,17 @@ public static class ResultStore
         // File.WriteAllText(path + ".partial", manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping })); // 261212Cl 変更前 (2 行)
         // File.Move(path + ".partial", path, overwrite: true);
         Replace(path, Encoding.UTF8.GetBytes(manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))); // 261212Cl
+    }
+
+    /// <summary>261220Cl 追加: 同じ利用者の全部のプロセス (別のサーバー・ワーカー・アプリのウィンドウ) の間で、key ごとに 1 つずつ action を行う。10 秒待っても順番が来なければ IOException</summary>
+    public static T Locked<T>(string key, Func<T> action)
+    {
+        using var gate = new System.Threading.Mutex(false, "Crystallography.Mcp." + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(key.ToUpperInvariant())))[..32],
+            new System.Threading.NamedWaitHandleOptions { CurrentUserOnly = true, CurrentSessionOnly = false });
+        try { if (!gate.WaitOne(10000)) throw new IOException("The same files are being changed elsewhere."); }
+        catch (System.Threading.AbandonedMutexException) { }
+        try { return action(); }
+        finally { gate.ReleaseMutex(); }
     }
 
     /// <summary>261212Cl 追加: 「.partial」に書いてから置き換える。ほかのプログラム (ウイルス対策・閲覧) が一瞬開いているだけで計算の結果や状態を失わないよう、2 秒ほどやり直す</summary>

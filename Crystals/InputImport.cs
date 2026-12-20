@@ -210,7 +210,7 @@ public static class InputImport
             (block, blockNumber) = (withAtoms[0].b.Text, withAtoms[0].i + 1);
             notes.Add(new McpNote("CIF_BLOCK_CHOSEN",
                 $"The file has {blocks.Count} data blocks; block {withAtoms[0].i + 1}, the only one with a cell and atom sites, was read.",
-                $"ファイルにはデータブロックが {blocks.Count} 個あり、セルと原子の席を持つ唯一のブロック {withAtoms[0].i + 1} を読みました。"));
+                $"CIF ファイルにはデータブロックが {blocks.Count} 個あります。格子定数と原子座標の両方が記載されているのは {withAtoms[0].i + 1} 番目のブロックだけなので、そのブロックを読み込みました。"));
         }
 
         var (c2, crystal) = ParseBlock(block, notes); // 261211Cl 変更: 読み込みと検査は ParseBlock へ (保存した結晶を次の接続で読み直すときも同じ検査を通す)
@@ -222,7 +222,7 @@ public static class InputImport
         // 261211Cl 追加 (機能 6): 接続をまたいで使えるよう、読んだブロックの写しをローカルに残す。残せなければ注記 (この接続だけで使える)
         if (!UserCrystals.Save(r, crystal, block, blockNumber))
             r = r with { Notes = [.. r.Notes, new McpNote("CRYSTAL_NOT_KEPT", "A copy of the crystal could not be kept on this computer; this crystal_id works only in this session.",
-                "結晶の写しをこのコンピューターに残せませんでした。この crystal_id はこの接続の間だけ使えます。")] };
+                "結晶構造のコピーをこの PC に保存できませんでした。この crystal_id は、現在の接続が終了するまで使用できます。")] };
         return Respond(r, crystal, ResultStore.ReturnPolicy);
     }
 
@@ -263,14 +263,14 @@ public static class InputImport
             || Math.Abs(crystal.Alpha * deg - Alpha) > 1e-6 || Math.Abs(crystal.Beta * deg - Beta) > 1e-6 || Math.Abs(crystal.Gamma * deg - Gamma) > 1e-6)
             notes.Add(new McpNote("CELL_ADJUSTED",
                 $"The cell in the file (a = {A:0.####}, b = {B:0.####}, c = {C:0.####} Å, α = {Alpha:0.###}, β = {Beta:0.###}, γ = {Gamma:0.###}°) does not fit the space group; the calculations use the cell adjusted to it (returned in cell_angstrom_degree).",
-                $"ファイルの格子 (a = {A:0.####}, b = {B:0.####}, c = {C:0.####} Å, α = {Alpha:0.###}, β = {Beta:0.###}, γ = {Gamma:0.###}°) が空間群に合わないため、空間群に合わせた格子で計算します (cell_angstrom_degree の値)。"));
+                $"CIF に記載された格子定数 (a = {A:0.####}, b = {B:0.####}, c = {C:0.####} Å, α = {Alpha:0.###}, β = {Beta:0.###}, γ = {Gamma:0.###}°) が空間群の制約と一致しないため、空間群に合わせて補正しました。計算に使用する値は cell_angstrom_degree です。"));
         // 261211Cl 追加 (作者の判断 12-11、codex 査読 r_geom): 型の記号の電荷 (Na1+・O2- など) は読み込みで捨て、全ての原子に中性原子の散乱因子を使う (以前からの仕様のまま)。黙らずに知らせる
         if (System.Text.RegularExpressions.Regex.IsMatch(block, @"(?m)(?:^|\s)[A-Z][a-z]?\d*[+-](?=\s|$)"))
             notes.Add(new McpNote("CIF_CHARGES_IGNORED",
                 // "Some atom types in the file carry charges (such as Fe3+ or O2-); ReciPro reads every atom as neutral and uses neutral-atom scattering factors.", // 261218Cl 変更前
                 "Some atom types in the file carry charges (such as Fe3+ or O2-); every atom is read as neutral and neutral-atom scattering factors are used.", // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
                 // "ファイルの原子の型に電荷 (Fe3+ や O2- など) があります。ReciPro は全ての原子を中性として読み、中性原子の散乱因子を使います。")); // 261218Cl 変更前
-                "ファイルの原子の型に電荷 (Fe3+ や O2- など) があります。全ての原子を中性として読み、中性原子の散乱因子を使います。")); // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
+                "CIF の原子種がイオン (Fe3+ や O2- など) で指定されています。計算では、すべての原子に中性原子の散乱因子を使用します。")); // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
 
         return (c2, crystal);
     }
@@ -296,7 +296,7 @@ public static class InputImport
         {
             // text = $"Imported a crystal structure as {r.CrystalId} ({total} atom sites, displacement parameters: {adp}). The user's setting keeps its details on this computer."; // 261211Cl 変更前
             o["adp"] = missing == total ? "none" : "present"; // 261211Cl 変更: 有無だけ (等方・異方・一部の欠けは返さない)
-            text = $"Imported a crystal structure as {r.CrystalId} ({total} atom sites, displacement parameters: {o["adp"]}). The user's setting keeps its details on this computer.";
+            text = $"Imported a crystal structure as {r.CrystalId} ({total} atom sites, displacement parameters: {o["adp"]}). Its details stay on this computer, and so do the results of calculations with it." + Disclosure.SettingHint; // 261220Cl 変更: 旧 " The user's setting keeps its details on this computer."
         }
         else
         {
@@ -309,11 +309,13 @@ public static class InputImport
             o["space_group"] = CrystalCatalog.PlainHM(sym.SpaceGroupHMStr);
             o["space_group_number"] = sym.SpaceGroupNumber;
             o["setting_hall"] = sym.SpaceGroupHallStr;
-            o["cell_angstrom_degree"] = new JsonArray(A, B, C, Alpha, Beta, Gamma);
+            // o["cell_angstrom_degree"] = new JsonArray(A, B, C, Alpha, Beta, Gamma); // 261220Cl 変更前
+            o["cell_angstrom_degree"] = new JsonArray([.. new[] { A, B, C, Alpha, Beta, Gamma }.Select(x => (JsonNode)Math.Round(x, 8))]); // 261220Cl 変更: 単位の換算で出る端数 (3.9049999999999994) を見せない
             if (policy == "all") o["name"] = r.Record.name?.Trim() is { Length: > 0 } n ? n : null;
             text = $"Imported {(string)o["formula"] ?? "a crystal"} ({o["space_group"]}, No. {sym.SpaceGroupNumber}) as {r.CrystalId}: " +
                 $"a = {A:0.####}, b = {B:0.####}, c = {C:0.####} Å, α = {Alpha:0.###}, β = {Beta:0.###}, γ = {Gamma:0.###}°, {total} atom sites, displacement parameters: {adp}." +
-                (policy == "all" ? "" : " Atom coordinates and computed images stay on this computer (user's setting).");
+                // (policy == "all" ? "" : " Atom coordinates and computed images stay on this computer (user's setting)."); // 261220Cl 変更前
+                (policy == "all" ? "" : " Atom coordinates and structure factors are not returned, and calculations with this crystal return only their conditions and geometrical results (d-spacings, angles, peak positions): the images, tables and intensities stay on this computer." + Disclosure.SettingHint); // 261220Cl 変更
         }
         // return McpTools.Ok(o, text + extra, PrivateNotes(r.Notes, r.Origin)); // 261211Cl 変更前
         return McpTools.Ok(o, text + extra, Disclosure.PrivateNotes(r.Notes, r.Origin, policy)); // 261218Cl 変更: Disclosure へ移した

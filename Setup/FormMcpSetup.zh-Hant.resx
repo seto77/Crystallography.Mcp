@@ -163,6 +163,12 @@
   <data name="help.ToolTip" xml:space="preserve">
     <value>開啟線上說明</value>
   </data>
+  <data name="macros.Text" xml:space="preserve">
+    <value>巨集…</value>
+  </data>
+  <data name="macros.ToolTip" xml:space="preserve">
+    <value>選擇 AI 可以執行的已儲存的巨集</value>
+  </data>
   <data name="apply.Text" xml:space="preserve">
     <value>套用</value>
   </data>
@@ -176,15 +182,18 @@
     <value>關閉並捨棄未套用的變更</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
-    <value>Claude Code</value>
+    <value>Claude Desktop/Code</value>
   </data>
   <data name="client1.Text" xml:space="preserve">
-    <value>Codex</value>
+    <value>ChatGPT/Codex</value>
   </data>
   <data name="client2.Text" xml:space="preserve">
-    <value>Claude Desktop</value>
+    <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>選擇操作以預覽變更。若找不到設定，請參閱使用說明。</value>
+    <value>1. 按所用 AI 助理右側的「註冊」。
+2. 確認變更內容，結束 AI 助理，然後按「套用」。
+3. 重新啟動 AI 助理。
+「找不到設定」表示該應用程式未安裝，或從未啟動過。</value>
   </data>
 </root>

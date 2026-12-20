@@ -71,10 +71,27 @@ public static class CrystalStructure
         var dir = Path.Combine(ResultStore.Home, "structures", dirName);
         var cifPath = Path.Combine(dir, "structure.cif");
         var csvPath = Path.Combine(dir, "atoms.csv");
-        if (!File.Exists(cifPath))
-            ResultStore.Write(dir, "cif", "structure", "chemical/x-cif", "structure.cif", Encoding.UTF8.GetBytes(ConvertCrystalData.ConvertToCIF(c)));
-        if (!File.Exists(csvPath))
-            ResultStore.WriteCsv(dir, "atoms", table, "atoms.csv");
+        // 261220Cl 変更前 (4 行)
+        // if (!File.Exists(cifPath))
+        //     ResultStore.Write(dir, "cif", "structure", "chemical/x-cif", "structure.cif", Encoding.UTF8.GetBytes(ConvertCrystalData.ConvertToCIF(c)));
+        // if (!File.Exists(csvPath))
+        //     ResultStore.WriteCsv(dir, "atoms", table, "atoms.csv");
+        // 261220Cl 変更 (codex2 a34 §B-6): 利用者の結晶は、削除 (forget_imported_crystal) と重ならないように順番に行い、書いたファイルのハッシュを残す
+        List<McpArtifact> write()
+        {
+            List<McpArtifact> made = [];
+            if (!File.Exists(cifPath)) made.Add(ResultStore.Write(dir, "cif", "structure", "chemical/x-cif", "structure.cif", Encoding.UTF8.GetBytes(ConvertCrystalData.ConvertToCIF(c))));
+            if (!File.Exists(csvPath)) made.Add(ResultStore.WriteCsv(dir, "atoms", table, "atoms.csv"));
+            return made;
+        }
+        if (r.Origin == "user")
+            UserCrystals.Locked(r.CrystalId, () =>
+            {
+                CrystalCatalog.Get(r.CrystalId); // 待っている間に削除されていたら、ここで断る
+                if (write() is { Count: > 0 } made) UserCrystals.RecordWritten(dir, made);
+                return true;
+            });
+        else write();
 
         // 261211Cl 追加 (利用者の CIF): 私有の結晶は、全部を返す設定でなければ原子の表・ファイルの場所を返さない (ファイルはローカルに書く)
         // if (r.Origin == "user" && ResultStore.ReturnPolicy != "all") // 261211Cl 変更前 (2 行)

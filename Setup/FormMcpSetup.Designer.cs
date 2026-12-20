@@ -39,25 +39,26 @@ partial class FormMcpSetup
         notice = new Label();
         cloud = new Label();
         help = new Button();
+        macros = new Button(); // 261220Cl 追加
         apply = new Button();
         close = new Button();
         SuspendLayout();
         // client0
         client0.Name = "client0";
         client0.Location = new Point(8, 6); // 261217Cl 変更 旧 (18, 14)
-        client0.Size = new Size(104, 23); // 261217Cl 変更 旧 (143, 33)
+        client0.Size = new Size(146, 23); // 261220Cl 変更 旧 (104, 23)
         client0.TextAlign = ContentAlignment.MiddleLeft;
         resources.ApplyResources(client0, "client0");
         Controls.Add(client0);
         // status0
         status0.Name = "status0";
-        status0.Location = new Point(114, 6); // 261217Cl 変更 旧 (164, 14)
-        status0.Size = new Size(194, 23); // 261217Cl 変更 旧 (282, 33)
+        status0.Location = new Point(156, 6); // 261220Cl 変更 旧 (114, 6)
+        status0.Size = new Size(188, 23); // 261220Cl 変更 旧 (194, 23)
         status0.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(status0);
         // add0
         add0.Name = "add0";
-        add0.Location = new Point(310, 6); // 261217Cl 変更 旧 (448, 14)
+        add0.Location = new Point(346, 6); // 261220Cl 変更 旧 (310, 6)
         add0.Size = new Size(86, 23); // 261217Cl 変更 旧 (138, 33)
         resources.ApplyResources(add0, "add0");
         toolTip.SetToolTip(add0, resources.GetString("add0.ToolTip"));
@@ -67,7 +68,7 @@ partial class FormMcpSetup
         Controls.Add(add0);
         // remove0
         remove0.Name = "remove0";
-        remove0.Location = new Point(400, 6); // 261217Cl 変更 旧 (594, 14)
+        remove0.Location = new Point(436, 6); // 261220Cl 変更 旧 (400, 6)
         remove0.Size = new Size(86, 23); // 261217Cl 変更 旧 (138, 33)
         resources.ApplyResources(remove0, "remove0");
         toolTip.SetToolTip(remove0, resources.GetString("remove0.ToolTip"));
@@ -78,19 +79,19 @@ partial class FormMcpSetup
         // client1
         client1.Name = "client1";
         client1.Location = new Point(8, 32); // 261217Cl 変更 旧 (18, 53)
-        client1.Size = new Size(104, 23); // 261217Cl 変更 旧 (143, 33)
+        client1.Size = new Size(146, 23); // 261220Cl 変更 旧 (104, 23)
         client1.TextAlign = ContentAlignment.MiddleLeft;
         resources.ApplyResources(client1, "client1");
         Controls.Add(client1);
         // status1
         status1.Name = "status1";
-        status1.Location = new Point(114, 32); // 261217Cl 変更 旧 (164, 53)
-        status1.Size = new Size(194, 23); // 261217Cl 変更 旧 (282, 33)
+        status1.Location = new Point(156, 32); // 261220Cl 変更 旧 (114, 32)
+        status1.Size = new Size(188, 23); // 261220Cl 変更 旧 (194, 23)
         status1.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(status1);
         // add1
         add1.Name = "add1";
-        add1.Location = new Point(310, 32); // 261217Cl 変更 旧 (448, 53)
+        add1.Location = new Point(346, 32); // 261220Cl 変更 旧 (310, 32)
         add1.Size = new Size(86, 23); // 261217Cl 変更 旧 (138, 33)
         resources.ApplyResources(add1, "add1");
         toolTip.SetToolTip(add1, resources.GetString("add1.ToolTip"));
@@ -100,7 +101,7 @@ partial class FormMcpSetup
         Controls.Add(add1);
         // remove1
         remove1.Name = "remove1";
-        remove1.Location = new Point(400, 32); // 261217Cl 変更 旧 (594, 53)
+        remove1.Location = new Point(436, 32); // 261220Cl 変更 旧 (400, 32)
         remove1.Size = new Size(86, 23); // 261217Cl 変更 旧 (138, 33)
         resources.ApplyResources(remove1, "remove1");
         toolTip.SetToolTip(remove1, resources.GetString("remove1.ToolTip"));
@@ -111,19 +112,19 @@ partial class FormMcpSetup
         // client2
         client2.Name = "client2";
         client2.Location = new Point(8, 58); // 261217Cl 変更 旧 (18, 92)
-        client2.Size = new Size(104, 23); // 261217Cl 変更 旧 (143, 33)
+        client2.Size = new Size(146, 23); // 261220Cl 変更 旧 (104, 23)
         client2.TextAlign = ContentAlignment.MiddleLeft;
         resources.ApplyResources(client2, "client2");
         Controls.Add(client2);
         // status2
         status2.Name = "status2";
-        status2.Location = new Point(114, 58); // 261217Cl 変更 旧 (164, 92)
-        status2.Size = new Size(194, 23); // 261217Cl 変更 旧 (282, 33)
+        status2.Location = new Point(156, 58); // 261220Cl 変更 旧 (114, 58)
+        status2.Size = new Size(188, 23); // 261220Cl 変更 旧 (194, 23)
         status2.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(status2);
         // add2
         add2.Name = "add2";
-        add2.Location = new Point(310, 58); // 261217Cl 変更 旧 (448, 92)
+        add2.Location = new Point(346, 58); // 261220Cl 変更 旧 (310, 58)
         add2.Size = new Size(86, 23); // 261217Cl 変更 旧 (138, 33)
         resources.ApplyResources(add2, "add2");
         toolTip.SetToolTip(add2, resources.GetString("add2.ToolTip"));
@@ -133,7 +134,7 @@ partial class FormMcpSetup
         Controls.Add(add2);
         // remove2
         remove2.Name = "remove2";
-        remove2.Location = new Point(400, 58); // 261217Cl 変更 旧 (594, 92)
+        remove2.Location = new Point(436, 58); // 261220Cl 変更 旧 (400, 58)
         remove2.Size = new Size(86, 23); // 261217Cl 変更 旧 (138, 33)
         resources.ApplyResources(remove2, "remove2");
         toolTip.SetToolTip(remove2, resources.GetString("remove2.ToolTip"));
@@ -144,14 +145,14 @@ partial class FormMcpSetup
         // labelChanges
         labelChanges.Name = "labelChanges";
         labelChanges.Location = new Point(8, 86); // 261217Cl 変更 旧 (18, 135)
-        labelChanges.Size = new Size(478, 16); // 261217Cl 変更 旧 (710, 26)
+        labelChanges.Size = new Size(514, 16); // 261220Cl 変更 旧 (478, 16)
         labelChanges.TextAlign = ContentAlignment.MiddleLeft;
         resources.ApplyResources(labelChanges, "labelChanges");
         Controls.Add(labelChanges);
         // preview
         preview.Name = "preview";
         preview.Location = new Point(8, 103); // 261217Cl 変更 旧 (20, 164)
-        preview.Size = new Size(478, 88); // 261217Cl 変更 旧 (710, 127)
+        preview.Size = new Size(514, 106); // 261220Cl 変更 旧 (478, 88)
         toolTip.SetToolTip(preview, resources.GetString("preview.ToolTip"));
         preview.TabIndex = 14;
         preview.Multiline = true;
@@ -161,50 +162,59 @@ partial class FormMcpSetup
         Controls.Add(preview);
         // notice
         notice.Name = "notice";
-        notice.Location = new Point(8, 194); // 261217Cl 変更 旧 (18, 295)
-        notice.Size = new Size(478, 38); // 261217Cl 変更 旧 (714, 33)
+        notice.Location = new Point(8, 212); // 261220Cl 変更 旧 (8, 194)
+        notice.Size = new Size(514, 38); // 261220Cl 変更 旧 (478, 38)
         notice.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(notice);
         // cloud
         cloud.Name = "cloud";
-        cloud.Location = new Point(8, 232); // 261217Cl 変更 旧 (18, 331)
-        cloud.Size = new Size(478, 16); // 261217Cl 変更 旧 (714, 30)
+        cloud.Location = new Point(8, 250); // 261220Cl 変更 旧 (8, 232)
+        cloud.Size = new Size(514, 16); // 261220Cl 変更 旧 (478, 16)
         cloud.TextAlign = ContentAlignment.MiddleLeft;
         resources.ApplyResources(cloud, "cloud");
         Controls.Add(cloud);
         // help
         help.Name = "help";
-        help.Location = new Point(8, 252); // 261217Cl 変更 旧 (18, 374)
+        help.Location = new Point(8, 270); // 261220Cl 変更 旧 (8, 252)
         help.Size = new Size(86, 25); // 261217Cl 変更 旧 (138, 34)
         resources.ApplyResources(help, "help");
         toolTip.SetToolTip(help, resources.GetString("help.ToolTip"));
         help.TabIndex = 17;
         help.Click += Help_Click;
         Controls.Add(help);
+        // macros (261220Cl 追加: AI から実行してよいマクロを選ぶ窓を開く。マクロを渡さないアプリでは隠す)
+        macros.Name = "macros";
+        macros.Location = new Point(98, 270);
+        macros.Size = new Size(86, 25);
+        resources.ApplyResources(macros, "macros");
+        toolTip.SetToolTip(macros, resources.GetString("macros.ToolTip"));
+        macros.TabIndex = 18;
+        macros.Click += Macros_Click;
+        Controls.Add(macros);
         // apply
         apply.Name = "apply";
-        apply.Location = new Point(310, 252); // 261217Cl 変更 旧 (448, 374)
+        apply.Location = new Point(346, 270); // 261220Cl 変更 旧 (310, 252)
         apply.Size = new Size(86, 25); // 261217Cl 変更 旧 (138, 34)
         resources.ApplyResources(apply, "apply");
         toolTip.SetToolTip(apply, resources.GetString("apply.ToolTip"));
-        apply.TabIndex = 18;
+        apply.TabIndex = 19; // 261220Cl 変更 旧 18
         apply.Enabled = false;
         apply.Click += Apply_Click;
         Controls.Add(apply);
         // close
         close.Name = "close";
-        close.Location = new Point(400, 252); // 261217Cl 変更 旧 (594, 374)
+        close.Location = new Point(436, 270); // 261220Cl 変更 旧 (400, 252)
         close.Size = new Size(86, 25); // 261217Cl 変更 旧 (138, 34)
         resources.ApplyResources(close, "close");
         toolTip.SetToolTip(close, resources.GetString("close.ToolTip"));
-        close.TabIndex = 19;
+        close.TabIndex = 20; // 261220Cl 変更 旧 19
         close.DialogResult = DialogResult.Cancel;
         close.Click += Close_Click;
         Controls.Add(close);
         // FormMcpSetup
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(494, 283); // 261217Cl 変更 旧 (750, 426)。作者「スカスカで逆に見にくい。ぎゅっと小さく」。案内の欄はポータブル版の OneDrive の一文で 2 行になる
+        ClientSize = new Size(530, 301); // 261220Cl 変更 旧 (494, 283): Claude の 2 つを 1 行にまとめ、書き換えるファイルを 2 つ並べるので、名前と変更内容の欄を広げた。261217Cl 変更 旧 (750, 426)。作者「スカスカで逆に見にくい。ぎゅっと小さく」。案内の欄はポータブル版の OneDrive の一文で 2 行になる
         CancelButton = close;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -234,6 +244,7 @@ partial class FormMcpSetup
     private Label notice;
     private Label cloud;
     private Button help;
+    private Button macros; // 261220Cl 追加
     private Button apply;
     private Button close;
 }

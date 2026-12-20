@@ -20,6 +20,9 @@ public sealed record McpApplication(string Name, string Title, string Version, A
     /// <summary>by_origin でも文面をそのまま返してよい、アプリ固有の注記の符号 (共通の符号は Disclosure)</summary>
     public IReadOnlyCollection<string> PlainNoteCodes { get; init; } = [];
 
+    /// <summary>261220Cl 追加: strict でも符号を返してよい、アプリ固有の注記 (共通の符号は Disclosure.strictNoteCodes)</summary>
+    public IReadOnlyCollection<string> StrictNoteCodes { get; init; } = [];
+
     /// <summary>by_origin で定型の文に替える、アプリ固有の注記 (共通の符号は Disclosure)</summary>
     public IReadOnlyDictionary<string, (string En, string Ja)> GenericNotes { get; init; } = new Dictionary<string, (string En, string Ja)>();
 
@@ -59,11 +62,16 @@ public sealed record McpApplication(string Name, string Title, string Version, A
     internal static string LogTag => Volatile.Read(ref current) is { } a ? $"[{a.Name}-mcp]" : "[mcp]";
 }
 
-/// <summary>261218Cl 追加: 登録の窓 (Claude・Codex の設定ファイルへの登録) の設定。MCP の道具の表は作らない。
+/// <summary>261218Cl 追加: 登録ウィンドウ (Claude Desktop/Code・ChatGPT/Codex・Antigravity の設定ファイルへの登録) の設定。MCP の道具の表は作らない。
 /// Name = 登録の名前 (mcp_servers の鍵)、Title = 表示名、ExeFileName = 登録する exe の名前、RequiredFiles = exe の隣に要る同梱のファイル、
 /// IsPortable = ポータブル版か (移動したら登録を更新する案内)、HelpUrl = 説明のページ</summary>
 public sealed record McpRegistration(string Name, string Title, string ExeFileName, string[] RequiredFiles, bool IsPortable = false, string HelpUrl = null)
 {
     /// <summary>試験で設定ファイルの探し場所を替える環境変数 (実際の利用者の設定を探さない)。既定は NAME_MCP_SETUP_HOME (ReciPro は RECIPRO_MCP_SETUP_HOME)</summary>
     public string SetupHomeEnvironmentVariable { get; init; } = Name.ToUpperInvariant() + "_MCP_SETUP_HOME";
+
+    /// <summary>261220Cl 追加: 保存したマクロのうち AI に見せる候補 (「# mcp:」の行があるもの) を読む関数。null なら、登録の窓に「マクロ」のボタンを出さない</summary>
+    public Func<List<McpMacro>> Macros { get; init; }
+    /// <summary>261220Cl 追加: 許可の記録 (<see cref="MacroApprovals"/>) のファイル</summary>
+    public string MacroApprovalFile { get; init; }
 }

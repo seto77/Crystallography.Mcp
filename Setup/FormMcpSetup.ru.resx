@@ -163,6 +163,12 @@
   <data name="help.ToolTip" xml:space="preserve">
     <value>Открыть руководство в браузере</value>
   </data>
+  <data name="macros.Text" xml:space="preserve">
+    <value>Макросы…</value>
+  </data>
+  <data name="macros.ToolTip" xml:space="preserve">
+    <value>Выбрать макросы, которые может выполнять ИИ</value>
+  </data>
   <data name="apply.Text" xml:space="preserve">
     <value>Применить</value>
   </data>
@@ -176,15 +182,18 @@
     <value>Закрыть без применения ожидающих изменений</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
-    <value>Claude Code</value>
+    <value>Claude Desktop/Code</value>
   </data>
   <data name="client1.Text" xml:space="preserve">
-    <value>Codex</value>
+    <value>ChatGPT/Codex</value>
   </data>
   <data name="client2.Text" xml:space="preserve">
-    <value>Claude Desktop</value>
+    <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>Выберите действие для просмотра изменений. Если настройки не найдены, откройте справку.</value>
+    <value>1. Нажмите «Добавить» рядом с ИИ-ассистентом, которым вы пользуетесь.
+2. Проверьте изменения, закройте ИИ-ассистент и нажмите «Применить».
+3. Снова запустите ИИ-ассистент.
+«Настройки не найдены»: приложение не установлено или ни разу не запускалось.</value>
   </data>
 </root>

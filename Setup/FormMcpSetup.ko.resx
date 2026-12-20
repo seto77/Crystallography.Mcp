@@ -163,6 +163,12 @@
   <data name="help.ToolTip" xml:space="preserve">
     <value>온라인 설명서 열기</value>
   </data>
+  <data name="macros.Text" xml:space="preserve">
+    <value>매크로…</value>
+  </data>
+  <data name="macros.ToolTip" xml:space="preserve">
+    <value>AI가 실행할 수 있는 저장된 매크로를 선택합니다</value>
+  </data>
   <data name="apply.Text" xml:space="preserve">
     <value>적용</value>
   </data>
@@ -176,15 +182,18 @@
     <value>미적용 변경 사항을 버리고 닫기</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
-    <value>Claude Code</value>
+    <value>Claude Desktop/Code</value>
   </data>
   <data name="client1.Text" xml:space="preserve">
-    <value>Codex</value>
+    <value>ChatGPT/Codex</value>
   </data>
   <data name="client2.Text" xml:space="preserve">
-    <value>Claude Desktop</value>
+    <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>작업을 선택하면 변경 내용이 표시됩니다. 설정이 없으면 사용 방법을 참조하세요.</value>
+    <value>1. 사용하는 AI 어시스턴트의 ‘등록’을 누릅니다.
+2. 변경 내용을 확인하고 AI 어시스턴트를 종료한 다음 ‘적용’을 누릅니다.
+3. AI 어시스턴트를 다시 시작합니다.
+‘설정 없음’은 앱이 설치되어 있지 않거나 한 번도 실행하지 않았다는 뜻입니다.</value>
   </data>
 </root>

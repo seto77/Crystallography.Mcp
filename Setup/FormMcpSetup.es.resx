@@ -163,6 +163,12 @@
   <data name="help.ToolTip" xml:space="preserve">
     <value>Abrir la guía en línea</value>
   </data>
+  <data name="macros.Text" xml:space="preserve">
+    <value>Macros…</value>
+  </data>
+  <data name="macros.ToolTip" xml:space="preserve">
+    <value>Elegir qué macros guardadas puede ejecutar la IA</value>
+  </data>
   <data name="apply.Text" xml:space="preserve">
     <value>Aplicar</value>
   </data>
@@ -176,15 +182,18 @@
     <value>Cerrar sin aplicar cambios pendientes</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
-    <value>Claude Code</value>
+    <value>Claude Desktop/Code</value>
   </data>
   <data name="client1.Text" xml:space="preserve">
-    <value>Codex</value>
+    <value>ChatGPT/Codex</value>
   </data>
   <data name="client2.Text" xml:space="preserve">
-    <value>Claude Desktop</value>
+    <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>Elija una acción para revisar los cambios. Si falta la configuración, consulte la guía.</value>
+    <value>1. Pulse «Registrar» junto al asistente de IA que utiliza.
+2. Revise los cambios, cierre el asistente de IA y pulse «Aplicar».
+3. Vuelva a abrir el asistente de IA.
+«Sin configuración» significa que la aplicación no está instalada o nunca se ha abierto.</value>
   </data>
 </root>

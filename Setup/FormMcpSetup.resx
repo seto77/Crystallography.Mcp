@@ -172,6 +172,12 @@
   <data name="help.ToolTip" xml:space="preserve">
     <value>Open the online guide</value>
   </data>
+  <data name="macros.Text" xml:space="preserve">
+    <value>Macros…</value>
+  </data>
+  <data name="macros.ToolTip" xml:space="preserve">
+    <value>Choose which saved macros AI may run</value>
+  </data>
   <data name="apply.Text" xml:space="preserve">
     <value>Apply</value>
   </data>
@@ -185,15 +191,18 @@
     <value>Close without applying pending changes</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
-    <value>Claude Code</value>
+    <value>Claude Desktop/Code</value>
   </data>
   <data name="client1.Text" xml:space="preserve">
-    <value>Codex</value>
+    <value>ChatGPT/Codex</value>
   </data>
   <data name="client2.Text" xml:space="preserve">
-    <value>Claude Desktop</value>
+    <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>Choose an action to review the changes. If settings are missing, see the guide.</value>
+    <value>1. Press Register for the AI assistant you use.
+2. Review the changes, quit the AI assistant, then press Apply.
+3. Start the AI assistant again.
+“Settings not found” means that the app is not installed or has never been started.</value>
   </data>
 </root>

@@ -35,12 +35,12 @@ public static class PowderPatternTool
                 "xray_line": { "type": "string", "minLength": 3, "maxLength": 8, "description": "X-rays: characteristic line such as 'CuKa1' (default), 'CuKa' (weighted Ka1/Ka2), 'MoKa1', 'CoKa1', 'CrKb1'. Give one of xray_line, energy_kev and wavelength_angstrom." },
                 "energy_kev": { "type": "number", "minimum": 1, "maximum": 300, "description": "X-rays: photon energy in keV (e.g. synchrotron)." },
                 "wavelength_angstrom": { "type": "number", "minimum": 0.001, "maximum": 20, "description": "Wavelength in angstroms; required for neutrons. For electrons, instead of voltage_kv." },
-                "voltage_kv": { "type": "number", "minimum": 1, "maximum": 3000, "default": 200, "description": "Electrons: accelerating voltage." },
+                "voltage_kv": { "type": "number", "minimum": 1, "maximum": 3000, "description": "Electrons only: accelerating voltage (default 200)." },
                 "two_theta_max_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 180, "description": "Upper end of the 2θ range (default 120 for X-rays and neutrons). Give the range either by 2θ or by d-spacing." },
-                "two_theta_min_deg": { "type": "number", "minimum": 0, "maximum": 180, "default": 0 },
+                "two_theta_min_deg": { "type": "number", "minimum": 0, "maximum": 180, "description": "Lower end of the 2θ range (default 0). Not with a d-spacing range." },
                 "d_min_angstrom": { "type": "number", "minimum": 0.001, "maximum": 1000, "description": "Smallest d-spacing (default 0.8 for electrons). With X-ray or electron intensities, at least 1/12 (the range of the scattering-factor fits)." },
                 "d_max_angstrom": { "type": "number", "exclusiveMinimum": 0, "maximum": 10000 },
-                "anomalous_dispersion": { "type": "boolean", "default": true, "description": "X-rays: include the anomalous dispersion f' and f'' at the photon energy." },
+                "anomalous_dispersion": { "type": "boolean", "description": "X-rays only (default true): include the anomalous dispersion f' and f'' at the photon energy." },
                 "min_relative_intensity": { "type": "number", "minimum": 0, "maximum": 100, "default": 0, "description": "Leave out peaks weaker than this (strongest = 100)." },
                 "sort_by": { "type": "string", "enum": ["d", "intensity"], "default": "d", "description": "Order of the peaks: by d-spacing (largest first, i.e. increasing 2θ) or by intensity (strongest first)." },
                 "max_peaks": { "type": "integer", "minimum": 1, "maximum": 500, "default": 50 }
@@ -163,7 +163,7 @@ public static class PowderPatternTool
         if (!args.Has("d_min_angstrom") && !args.Has("two_theta_max_deg") && withI && source != WaveSource.Neutron && dMinNm < PowderPattern.MinDNm)
         {
             dMinNm = PowderPattern.MinDNm;
-            defaults[^1] = (($"d ≥ {F(PowderPattern.MinDNm * 10)} Å (the range of the scattering-factor fits; 2θ ≤ {DefaultTwoThetaMaxDeg}° would go beyond it)", $"d ≥ {F(PowderPattern.MinDNm * 10)} Å (散乱因子の当てはめの範囲。2θ ≤ {DefaultTwoThetaMaxDeg}° ではその外に出る)"));
+            defaults[^1] = (($"d ≥ {F(PowderPattern.MinDNm * 10)} Å (the range of the scattering-factor fits; 2θ ≤ {DefaultTwoThetaMaxDeg}° would go beyond it)", $"d ≥ {F(PowderPattern.MinDNm * 10)} Å (散乱因子の近似式の適用範囲の下限。既定の 2θ ≤ {DefaultTwoThetaMaxDeg}° では範囲を超えるため)"));
         }
         var minI = args.Number("min_relative_intensity", 0, 100, 0);
         var sortBy = args.String("sort_by", 1, 10, "d");
@@ -182,15 +182,15 @@ public static class PowderPatternTool
         dMinNm = res.DMinNm; // 2θ < 180° に上げた実際の下限
         var hasI = res.Peaks.Count > 0 && double.IsFinite(res.Peaks[0].Intensity);
         if (withI && !hasI && res.Peaks.Count > 0)
-            notes.Add(new McpNote("NO_INTENSITIES", "The crystal has no atoms (or no scattering), so only positions are given.", "結晶に原子が無い (散乱が無い) ので、位置だけを返します。"));
+            notes.Add(new McpNote("NO_INTENSITIES", "The crystal has no atoms (or no scattering), so only positions are given.", "原子サイトがないか、散乱強度が 0 のため、ピーク位置だけを返します。"));
         if (!withI && (args.Has("min_relative_intensity") || sortBy == "intensity"))
             notes.Add(new McpNote("INTENSITY_OPTIONS_IGNORED", "Intensities are withheld for this crystal (user's setting), so min_relative_intensity and sort_by intensity were not applied.",
-                "この結晶では強度を返さない設定なので、min_relative_intensity と強度の順は使っていません。"));
+                "この結晶では強度を返さない設定になっているため、min_relative_intensity による絞り込みと、強度順の並べ替えは行っていません。"));
         if (source == WaveSource.Xray && anomalous && hasI && !res.AnomalousApplied)
-            notes.Add(new McpNote("ANOMALOUS_DISPERSION_UNAVAILABLE", "The anomalous-dispersion library is not available here, so f' and f'' were not included.", "異常分散のライブラリが使えないので、f' と f'' を入れていません。"));
+            notes.Add(new McpNote("ANOMALOUS_DISPERSION_UNAVAILABLE", "The anomalous-dispersion library is not available here, so f' and f'' were not included.", "異常分散のライブラリを使用できないため、異常分散項 f′、f″ を含めずに計算しました。"));
         if (res.Truncated)
             notes.Add(new McpNote("RANGE_TRUNCATED", $"Too many reflections; the list stops at d = {F(res.DMinReachedNm * 10)} Å (the peak at the cut, possibly incomplete, is left out; relative intensities refer to the listed peaks). Narrow the range for smaller d-spacings.",
-                $"反射が多すぎるので、d = {F(res.DMinReachedNm * 10)} Å で打ち切りました。小さい面間隔は範囲を狭めて求めてください。", byTheta ? "/two_theta_max_deg" : "/d_min_angstrom"));
+                $"反射の数が上限に達したため、d = {F(res.DMinReachedNm * 10)} Å で計算を打ち切りました。より小さい面間隔の反射を調べる場合は、範囲を絞って再計算してください。", byTheta ? "/two_theta_max_deg" : "/d_min_angstrom"));
 
         IEnumerable<PowderPattern.Peak> sel = res.Peaks;
         if (hasI && minI > 0) sel = sel.Where(p => p.Intensity >= minI);
@@ -252,8 +252,9 @@ public static class PowderPatternTool
             "X-ray f: Waasmaier-Kirfel" + (res.AnomalousApplied ? " plus f' and f'' at the photon energy (xraylib)" : "") + "; electron f: Kirkland for neutral atoms, Peng for ions; neutron: coherent scattering lengths.";
 
         if (defaults.Count > 0)
-            notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".", "既定で補いました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
+            notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".", "次の項目には既定値を使用しました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
         notes.AddRange(Disclosure.PrivateNotes(r.Notes, r.Origin, policy));
-        return McpTools.Ok(result, text.ToString().TrimEnd(), [.. notes.Distinct()]);
+        // return McpTools.Ok(result, text.ToString().TrimEnd(), [.. notes.Distinct()]); // 261220Cl 変更前
+        return McpTools.Ok(result, text.ToString().TrimEnd(), [.. notes.Distinct()], message: !withI); // 261220Cl 変更: 文は表の写しなので、構造化の応答には強度を返さないときだけ入れる
     }
 }

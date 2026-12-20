@@ -15,7 +15,7 @@
         {
           "code": "HANDEDNESS_CHOSEN",
           "message": "Quartz: the right-handed form was used (Kihara 1990, AMCSD 0006362, P3_2 21, 298 K). Ask for \"left-handed quartz\" to use the left-handed form (AMCSD 0011007).",
-          "message_ja": "石英は右水晶 (Kihara 1990、AMCSD 0006362、P3₂21、298 K) を使いました。左水晶は「左水晶」と指定してください (AMCSD 0011007)。"
+          "message_ja": "石英には右水晶 (Kihara 1990、AMCSD 0006362、P3₂21、298 K) を使用しました。左水晶を使う場合は「左水晶」と指定してください (AMCSD 0011007)。"
         }
       ]
     },
@@ -32,7 +32,7 @@
         {
           "code": "HANDEDNESS_CHOSEN",
           "message": "Quartz: the left-handed form was used (Glinnemann et al. 1992, AMCSD 0011007, P3_1 21, 0.0 GPa; the record states no temperature).",
-          "message_ja": "石英は左水晶 (Glinnemann ら 1992、AMCSD 0011007、P3₁21、0.0 GPa。温度の記載なし) を使いました。"
+          "message_ja": "石英には左水晶 (Glinnemann ら 1992、AMCSD 0011007、P3₁21、0.0 GPa。測定温度の記載なし) を使用しました。"
         }
       ]
     },
@@ -54,7 +54,7 @@
         {
           "code": "ADP_FROM_SECOND_SOURCE",
           "message": "Silicon: the bundled records have no temperature factor, so the structure (AMCSD 0012843, Hom et al. 1975, 25 °C) was combined with the isotropic B = 0.4691 Å² at 293 K of Flensburg & Stewart (1999).",
-          "message_ja": "Si の温度因子は同梱のレコードに無いので、構造 (AMCSD 0012843、Hom ら 1975、25 ℃) と Flensburg–Stewart (1999) の 293 K の等方の B = 0.4691 Å² を合わせた標準で計算しました。"
+          "message_ja": "標準のシリコンには、Hom ら (1975) の結晶構造 (AMCSD 0012843、25 ℃) と、Flensburg と Stewart (1999) が報告した 293 K での等方性原子変位パラメータ B = 0.4691 Å² を組み合わせて使用しました。"
         }
       ]
     }

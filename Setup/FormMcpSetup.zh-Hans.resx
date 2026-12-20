@@ -163,6 +163,12 @@
   <data name="help.ToolTip" xml:space="preserve">
     <value>打开在线说明</value>
   </data>
+  <data name="macros.Text" xml:space="preserve">
+    <value>宏…</value>
+  </data>
+  <data name="macros.ToolTip" xml:space="preserve">
+    <value>选择 AI 可以运行的已保存的宏</value>
+  </data>
   <data name="apply.Text" xml:space="preserve">
     <value>应用</value>
   </data>
@@ -176,15 +182,18 @@
     <value>关闭并放弃未应用的更改</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
-    <value>Claude Code</value>
+    <value>Claude Desktop/Code</value>
   </data>
   <data name="client1.Text" xml:space="preserve">
-    <value>Codex</value>
+    <value>ChatGPT/Codex</value>
   </data>
   <data name="client2.Text" xml:space="preserve">
-    <value>Claude Desktop</value>
+    <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>选择操作以预览更改。若未找到设置，请查看使用说明。</value>
+    <value>1. 按所用 AI 助手右侧的“注册”。
+2. 确认更改内容，退出 AI 助手，然后按“应用”。
+3. 重新启动 AI 助手。
+“未找到设置”表示该应用未安装，或从未启动过。</value>
   </data>
 </root>

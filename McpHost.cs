@@ -51,12 +51,38 @@ public static partial class McpHost
             },
         };
         using var cts = new CancellationTokenSource();
-        var transport = new StreamServerTransport(input, output, app.Name); // 261218Cl 変更: 旧 "recipro"
+        // var transport = new StreamServerTransport(input, output, app.Name); // 261218Cl 変更: 旧 "recipro" // 261220Cl 変更前
+        var transport = new StreamServerTransport(new EndWatchStream(input), output, app.Name); // 261220Cl 変更: 入力の終わりを InputEnded で知らせる
         var server = McpServer.Create(transport, options);
         // try { server.RunAsync(cts.Token).GetAwaiter().GetResult(); } // 261212Ch 変更前
         server.RunAsync(cts.Token).GetAwaiter().GetResult(); // 261212Ch
         // finally { McpJobs.CancelAll(); } // 261212Ch 接続終了後もワーカーは計算を続ける。
         return 0;
+    }
+
+    /// <summary>261220Cl 追加: 接続が切れた (stdin の終わりに達した)。SDK は実行中の呼び出しが終わるのを待ってから終わるので、待つだけの呼び出し (job_status) はこれを見て切り上げる。
+    /// 呼び出しの取消にはしない (要求をまとめて流し込んで stdin を閉じる使い方でも、受け取った要求には答える)</summary>
+    public static bool InputEnded => inputEnded;
+    static volatile bool inputEnded;
+
+    /// <summary>261220Cl 追加: 読むだけのストリーム。終わりに達したら <see cref="InputEnded"/> を立てる</summary>
+    sealed class EndWatchStream(Stream inner) : Stream
+    {
+        int Seen(int n, int wanted) { if (n == 0 && wanted > 0) inputEnded = true; return n; }
+        public override int Read(byte[] buffer, int offset, int count) => Seen(inner.Read(buffer, offset, count), count);
+        public override int Read(Span<byte> buffer) => Seen(inner.Read(buffer), buffer.Length);
+        public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken ct) => Seen(await inner.ReadAsync(buffer.AsMemory(offset, count), ct).ConfigureAwait(false), count);
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default) => Seen(await inner.ReadAsync(buffer, ct).ConfigureAwait(false), buffer.Length);
+        protected override void Dispose(bool disposing) { if (disposing) inner.Dispose(); base.Dispose(disposing); }
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 
     #region 標準入出力

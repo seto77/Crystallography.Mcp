@@ -20,7 +20,9 @@ public static class UserCrystals
     static string Dir => Path.Combine(ResultStore.Home, "crystals");
     static readonly Regex rxId = new(@"^user:([0-9a-f]{16})$", RegexOptions.CultureInvariant);
     static readonly Regex rxSha = new(@"^[0-9a-f]{64}$", RegexOptions.CultureInvariant);
-    static readonly object gate = new();
+    // static readonly object gate = new(); // 261220Cl 変更前: 同じプロセスの中だけ
+    /// <summary>261220Cl 追加: 保存・読み直し・構造の書き出し・削除を、結晶 (ID) ごとに 1 つずつ行う (別の接続のプロセスとも)</summary>
+    internal static T Locked<T>(string crystalId, Func<T> action) => ResultStore.Locked(Path.GetFullPath(Dir) + "|" + crystalId, action);
     /// <summary>このプロセスで、写しがあると分かっている ID (保存した・写しから読み直した)。別の接続が忘れたかを Get のたびに確かめる対象</summary>
     static readonly ConcurrentDictionary<string, byte> kept = new();
 
@@ -53,7 +55,8 @@ public static class UserCrystals
             var (missing, total, aniso) = CrystalCatalog.AdpStats(crystal);
             var cif = Encoding.UTF8.GetBytes(block);
             var now = DateTime.UtcNow.ToString("O");
-            lock (gate)
+            // lock (gate) // 261220Cl 変更前
+            if (!Locked(r.CrystalId, () => // 261220Cl 変更
             {
                 Directory.CreateDirectory(Dir);
                 var hadSummary = File.Exists(stem + ".json");
@@ -72,7 +75,7 @@ public static class UserCrystals
                     ["formula"] = string.IsNullOrWhiteSpace(crystal.ChemicalFormulaSum) ? null : crystal.ChemicalFormulaSum,
                     ["space_group"] = CrystalCatalog.PlainHM(crystal.Symmetry.SpaceGroupHMStr),
                     ["space_group_number"] = crystal.Symmetry.SpaceGroupNumber,
-                    ["cell_angstrom_degree"] = new JsonArray(crystal.A * 10, crystal.B * 10, crystal.C * 10, crystal.Alpha * deg, crystal.Beta * deg, crystal.Gamma * deg),
+                    ["cell_angstrom_degree"] = new JsonArray([.. new[] { crystal.A * 10, crystal.B * 10, crystal.C * 10, crystal.Alpha * deg, crystal.Beta * deg, crystal.Gamma * deg }.Select(x => (JsonNode)Math.Round(x, 8))]),
                     ["atom_sites"] = total,
                     ["adp"] = missing == total ? "none" : aniso ? "anisotropic" : "isotropic",
                 };
@@ -84,7 +87,8 @@ public static class UserCrystals
                     try { File.Delete(stem + ".json"); } catch (Exception) { }
                     return false;
                 }
-            }
+                return true;
+            })) return false;
             kept[r.CrystalId] = 0;
             return true;
         }
@@ -105,15 +109,9 @@ public static class UserCrystals
         var stem = Stem(m);
         JsonNode meta;
         byte[] cif;
-        lock (gate)
-        {
-            try
-            {
-                meta = JsonNode.Parse(File.ReadAllText(stem + ".json"));
-                cif = File.ReadAllBytes(stem + ".cif");
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { return null; }
-        }
+        // lock (gate) // 261220Cl 変更前
+        try { (meta, cif) = Locked(crystalId, () => (JsonNode.Parse(File.ReadAllText(stem + ".json")), File.ReadAllBytes(stem + ".cif"))); } // 261220Cl 変更
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { return null; }
         if (meta is not JsonObject o || !Valid(o))
         {
             Console.Error.WriteLine(McpApplication.LogTag + " a kept crystal has a broken record; it is ignored.");
@@ -160,18 +158,16 @@ public static class UserCrystals
     static List<JsonObject> Entries()
     {
         var list = new List<JsonObject>();
-        lock (gate)
-        {
-            if (!Directory.Exists(Dir)) return list;
-            foreach (var f in Directory.EnumerateFiles(Dir, "*.json"))
-                try
-                {
-                    if (JsonNode.Parse(File.ReadAllText(f)) is JsonObject o && Valid(o) && Path.GetFileNameWithoutExtension(f) == Str(o["crystal_id"])![5..]
-                        && File.Exists(Path.ChangeExtension(f, ".cif")))
-                        list.Add(o);
-                }
-                catch (Exception) { } // 読めない要約は飛ばす
-        }
+        // lock (gate) // 261220Cl 変更前: 要約は書き終えてから正式の名になるので、読むだけなら排他は要らない
+        if (!Directory.Exists(Dir)) return list;
+        foreach (var f in Directory.EnumerateFiles(Dir, "*.json"))
+            try
+            {
+                if (JsonNode.Parse(File.ReadAllText(f)) is JsonObject o && Valid(o) && Path.GetFileNameWithoutExtension(f) == Str(o["crystal_id"])![5..]
+                    && File.Exists(Path.ChangeExtension(f, ".cif")))
+                    list.Add(o);
+            }
+            catch (Exception) { } // 読めない要約は飛ばす
         return [.. list.OrderByDescending(o => Str(o["last_imported_utc"]), StringComparer.Ordinal)];
     }
 
@@ -223,7 +219,7 @@ public static class UserCrystals
         McpTools.MakeTool("forget_imported_crystal", "Forget an imported crystal",
             // "Delete the copy of an imported crystal that ReciPro keeps on this computer for later sessions, and stop accepting its crystal_id. " + // 261218Cl 変更前
             "Delete the copy of an imported crystal that this server keeps on this computer for later sessions, and stop accepting its crystal_id. " + // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
-            "Results already computed from it (job folders, including the files written by show_result) are not deleted. Other sessions stop accepting the id at their next use. Use it when the user asks to remove a structure.",
+            "The structure files written by crystal_structure are deleted too, except those edited since. Results already computed from it (job folders, including the files written by show_result) are not deleted. Other sessions stop accepting the id at their next use. Use it when the user asks to remove a structure.",
             """
             {
               "type": "object",
@@ -233,7 +229,7 @@ public static class UserCrystals
               "required": ["crystal_id"],
               "additionalProperties": false
             }
-            """, readOnly: false, idempotent: true),
+            """, readOnly: false, idempotent: true, destructive: true), // 261220Cl 変更: destructive
         (args, ct) => ValueTask.FromResult(Forget(args.String("crystal_id", 21, 21, required: true))),
         ["crystal_id"]);
 
@@ -243,17 +239,54 @@ public static class UserCrystals
             throw new McpToolException(new McpError("INVALID_ARGUMENT", "Only crystals imported from the user's files (user: ids) can be forgotten.", "/crystal_id",
                 Expected: "user: followed by 16 hexadecimal digits"));
         var stem = Path.Combine(Dir, m.Groups[1].Value);
-        bool existed;
-        lock (gate)
+        // 261220Cl 変更 (codex2 a32 §2-4・a34 §B-6): crystal_structure が書いた構造のファイルも消す。書いたときから変わったもの (利用者が編集した) と、ほかのファイルは残す
+        var structure = StructureFolder(crystalId);
+        var left = new List<string>();
+        var existed = Locked(crystalId, () =>
         {
-            existed = File.Exists(stem + ".json") || File.Exists(stem + ".cif");
-            if (existed) File.Delete(stem + ".json"); // 要約を先に消す (写しだけ残っても一覧・読み直しの対象にならない)
-            if (existed) File.Delete(stem + ".cif");
-        }
+            var any = File.Exists(stem + ".json") || File.Exists(stem + ".cif");
+            if (any) File.Delete(stem + ".json"); // 要約を先に消す (写しだけ残っても一覧・読み直しの対象にならない)
+            if (any) File.Delete(stem + ".cif");
+            if (!Directory.Exists(structure)) return any;
+            foreach (var name in StructureFiles)
+            {
+                var f = Path.Combine(structure, name);
+                if (!File.Exists(f)) continue;
+                try
+                {
+                    if (Str(Written(structure)?[name]) == Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(f)))) { File.Delete(f); any = true; }
+                    else left.Add(name);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { left.Add(name); } // ほかのアプリが開いている
+            }
+            if (left.Count == 0) File.Delete(Path.Combine(structure, WrittenFile));
+            if (!Directory.EnumerateFileSystemEntries(structure).Any()) Directory.Delete(structure);
+            return any;
+        });
         kept.TryRemove(crystalId, out _);
         var known = CrystalCatalog.ForgetUser(crystalId);
-        return McpTools.Ok(new JsonObject { ["crystal_id"] = crystalId, ["forgotten"] = existed || known },
-            existed || known ? $"Forgot {crystalId}: its kept copy was deleted and the id is no longer accepted. Results already computed from it were kept."
-                : $"{crystalId} was not kept on this computer; nothing to forget.");
+        return McpTools.Ok(new JsonObject { ["crystal_id"] = crystalId, ["forgotten"] = existed || known, ["files_left"] = new JsonArray([.. left.Select(x => (JsonNode)x)]) },
+            (existed || known ? $"Forgot {crystalId}: the files kept for it were deleted and the id is no longer accepted. Results already computed from it were kept."
+                : $"{crystalId} was not kept on this computer; nothing to forget.")
+            + (left.Count > 0 ? $" Not deleted, because the file was changed after {McpApplication.Current.Title} wrote it or is in use: {string.Join(", ", left)} in structures\\{Path.GetFileName(structure)}." : ""));
     }
+
+    #region crystal_structure が書いたファイル (261220Cl 追加)
+    static readonly string[] StructureFiles = ["structure.cif", "atoms.csv"];
+    /// <summary>書いたファイルの SHA-256 の記録 (消すときに、利用者が編集したかを見分ける)</summary>
+    const string WrittenFile = "written.json";
+    internal static string StructureFolder(string crystalId) => Path.Combine(ResultStore.Home, "structures", "user_" + crystalId["user:".Length..]);
+    static JsonObject Written(string folder)
+    {
+        try { return JsonNode.Parse(File.ReadAllText(Path.Combine(folder, WrittenFile))) as JsonObject; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { return null; }
+    }
+    /// <summary>書いたファイルを記録する (<see cref="Locked"/> の中で呼ぶ)</summary>
+    internal static void RecordWritten(string folder, IEnumerable<McpArtifact> files)
+    {
+        var o = Written(folder) ?? [];
+        foreach (var f in files) o[f.RelativePath] = f.Sha256;
+        WriteAtomic(Path.Combine(folder, WrittenFile), Encoding.UTF8.GetBytes(o.ToJsonString()));
+    }
+    #endregion
 }
