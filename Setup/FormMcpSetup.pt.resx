@@ -116,37 +116,37 @@
     <value>Registrar</value>
   </data>
   <data name="add0.ToolTip" xml:space="preserve">
-    <value>Revisar o registro ou a atualização</value>
+    <value>Registrar (ou atualizar) agora. É feito backup dos arquivos existentes</value>
   </data>
   <data name="remove0.Text" xml:space="preserve">
     <value>Remover</value>
   </data>
   <data name="remove0.ToolTip" xml:space="preserve">
-    <value>Revisar a remoção</value>
+    <value>Remover agora. É feito backup dos arquivos existentes</value>
   </data>
   <data name="add1.Text" xml:space="preserve">
     <value>Registrar</value>
   </data>
   <data name="add1.ToolTip" xml:space="preserve">
-    <value>Revisar o registro ou a atualização</value>
+    <value>Registrar (ou atualizar) agora. É feito backup dos arquivos existentes</value>
   </data>
   <data name="remove1.Text" xml:space="preserve">
     <value>Remover</value>
   </data>
   <data name="remove1.ToolTip" xml:space="preserve">
-    <value>Revisar a remoção</value>
+    <value>Remover agora. É feito backup dos arquivos existentes</value>
   </data>
   <data name="add2.Text" xml:space="preserve">
     <value>Registrar</value>
   </data>
   <data name="add2.ToolTip" xml:space="preserve">
-    <value>Revisar o registro ou a atualização</value>
+    <value>Registrar (ou atualizar) agora. É feito backup dos arquivos existentes</value>
   </data>
   <data name="remove2.Text" xml:space="preserve">
     <value>Remover</value>
   </data>
   <data name="remove2.ToolTip" xml:space="preserve">
-    <value>Revisar a remoção</value>
+    <value>Remover agora. É feito backup dos arquivos existentes</value>
   </data>
   <data name="labelChanges.Text" xml:space="preserve">
     <value>Alterações</value>
@@ -169,17 +169,11 @@
   <data name="macros.ToolTip" xml:space="preserve">
     <value>Escolher quais macros salvas a IA pode executar</value>
   </data>
-  <data name="apply.Text" xml:space="preserve">
-    <value>Aplicar</value>
-  </data>
-  <data name="apply.ToolTip" xml:space="preserve">
-    <value>Fazer backup e salvar</value>
-  </data>
   <data name="close.Text" xml:space="preserve">
     <value>Fechar</value>
   </data>
   <data name="close.ToolTip" xml:space="preserve">
-    <value>Fechar sem aplicar alterações pendentes</value>
+    <value>Fechar esta janela</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
     <value>Claude Desktop/Code</value>
@@ -191,8 +185,8 @@
     <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>1. Clique em “Registrar” ao lado do assistente de IA que você usa.
-2. Revise as alterações, feche o assistente de IA e clique em “Aplicar”.
+    <value>1. Feche o assistente de IA que você usa.
+2. Clique em “Registrar” ao lado dele. As configurações são salvas na hora.
 3. Abra o assistente de IA novamente.
 “Configuração não encontrada” significa que o aplicativo não está instalado ou nunca foi aberto.</value>
   </data>

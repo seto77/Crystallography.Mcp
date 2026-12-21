@@ -40,7 +40,7 @@ partial class FormMcpSetup
         cloud = new Label();
         help = new Button();
         macros = new Button(); // 261220Cl 追加
-        apply = new Button();
+        // apply = new Button(); // 261221Cl 変更前 (作者の指示 12-21: 「登録」「解除」で即時に保存するので「適用」のボタンをなくした)
         close = new Button();
         SuspendLayout();
         // client0
@@ -191,16 +191,16 @@ partial class FormMcpSetup
         macros.TabIndex = 18;
         macros.Click += Macros_Click;
         Controls.Add(macros);
-        // apply
-        apply.Name = "apply";
-        apply.Location = new Point(346, 270); // 261220Cl 変更 旧 (310, 252)
-        apply.Size = new Size(86, 25); // 261217Cl 変更 旧 (138, 34)
-        resources.ApplyResources(apply, "apply");
-        toolTip.SetToolTip(apply, resources.GetString("apply.ToolTip"));
-        apply.TabIndex = 19; // 261220Cl 変更 旧 18
-        apply.Enabled = false;
-        apply.Click += Apply_Click;
-        Controls.Add(apply);
+        // apply // 261221Cl 変更前 (10 行: 「適用」のボタンをなくした)
+        // apply.Name = "apply";
+        // apply.Location = new Point(346, 270); // 261220Cl 変更 旧 (310, 252)
+        // apply.Size = new Size(86, 25); // 261217Cl 変更 旧 (138, 34)
+        // resources.ApplyResources(apply, "apply");
+        // toolTip.SetToolTip(apply, resources.GetString("apply.ToolTip"));
+        // apply.TabIndex = 19; // 261220Cl 変更 旧 18
+        // apply.Enabled = false;
+        // apply.Click += Apply_Click;
+        // Controls.Add(apply);
         // close
         close.Name = "close";
         close.Location = new Point(436, 270); // 261220Cl 変更 旧 (400, 252)
@@ -245,6 +245,6 @@ partial class FormMcpSetup
     private Label cloud;
     private Button help;
     private Button macros; // 261220Cl 追加
-    private Button apply;
+    // private Button apply; // 261221Cl 変更前
     private Button close;
 }

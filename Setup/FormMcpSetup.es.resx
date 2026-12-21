@@ -116,37 +116,37 @@
     <value>Registrar</value>
   </data>
   <data name="add0.ToolTip" xml:space="preserve">
-    <value>Revisar el registro o la actualización</value>
+    <value>Registrar (o actualizar) de inmediato. Se crea una copia de seguridad de los archivos existentes</value>
   </data>
   <data name="remove0.Text" xml:space="preserve">
     <value>Quitar</value>
   </data>
   <data name="remove0.ToolTip" xml:space="preserve">
-    <value>Revisar la eliminación</value>
+    <value>Quitar de inmediato. Se crea una copia de seguridad de los archivos existentes</value>
   </data>
   <data name="add1.Text" xml:space="preserve">
     <value>Registrar</value>
   </data>
   <data name="add1.ToolTip" xml:space="preserve">
-    <value>Revisar el registro o la actualización</value>
+    <value>Registrar (o actualizar) de inmediato. Se crea una copia de seguridad de los archivos existentes</value>
   </data>
   <data name="remove1.Text" xml:space="preserve">
     <value>Quitar</value>
   </data>
   <data name="remove1.ToolTip" xml:space="preserve">
-    <value>Revisar la eliminación</value>
+    <value>Quitar de inmediato. Se crea una copia de seguridad de los archivos existentes</value>
   </data>
   <data name="add2.Text" xml:space="preserve">
     <value>Registrar</value>
   </data>
   <data name="add2.ToolTip" xml:space="preserve">
-    <value>Revisar el registro o la actualización</value>
+    <value>Registrar (o actualizar) de inmediato. Se crea una copia de seguridad de los archivos existentes</value>
   </data>
   <data name="remove2.Text" xml:space="preserve">
     <value>Quitar</value>
   </data>
   <data name="remove2.ToolTip" xml:space="preserve">
-    <value>Revisar la eliminación</value>
+    <value>Quitar de inmediato. Se crea una copia de seguridad de los archivos existentes</value>
   </data>
   <data name="labelChanges.Text" xml:space="preserve">
     <value>Cambios</value>
@@ -169,17 +169,11 @@
   <data name="macros.ToolTip" xml:space="preserve">
     <value>Elegir qué macros guardadas puede ejecutar la IA</value>
   </data>
-  <data name="apply.Text" xml:space="preserve">
-    <value>Aplicar</value>
-  </data>
-  <data name="apply.ToolTip" xml:space="preserve">
-    <value>Crear una copia de seguridad y guardar</value>
-  </data>
   <data name="close.Text" xml:space="preserve">
     <value>Cerrar</value>
   </data>
   <data name="close.ToolTip" xml:space="preserve">
-    <value>Cerrar sin aplicar cambios pendientes</value>
+    <value>Cerrar esta ventana</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
     <value>Claude Desktop/Code</value>
@@ -191,8 +185,8 @@
     <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>1. Pulse «Registrar» junto al asistente de IA que utiliza.
-2. Revise los cambios, cierre el asistente de IA y pulse «Aplicar».
+    <value>1. Cierre el asistente de IA que utiliza.
+2. Pulse «Registrar» junto a él. La configuración se guarda al instante.
 3. Vuelva a abrir el asistente de IA.
 «Sin configuración» significa que la aplicación no está instalada o nunca se ha abierto.</value>
   </data>

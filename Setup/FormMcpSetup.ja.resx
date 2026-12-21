@@ -116,37 +116,37 @@
     <value>登録</value>
   </data>
   <data name="add0.ToolTip" xml:space="preserve">
-    <value>登録または更新する内容を表示します。「適用」を押すと保存されます</value>
+    <value>すぐに登録 (または更新) します。元の設定ファイルはバックアップされます</value>
   </data>
   <data name="remove0.Text" xml:space="preserve">
     <value>解除</value>
   </data>
   <data name="remove0.ToolTip" xml:space="preserve">
-    <value>解除する内容を表示します。「適用」を押すと保存されます</value>
+    <value>すぐに解除します。元の設定ファイルはバックアップされます</value>
   </data>
   <data name="add1.Text" xml:space="preserve">
     <value>登録</value>
   </data>
   <data name="add1.ToolTip" xml:space="preserve">
-    <value>登録または更新する内容を表示します。「適用」を押すと保存されます</value>
+    <value>すぐに登録 (または更新) します。元の設定ファイルはバックアップされます</value>
   </data>
   <data name="remove1.Text" xml:space="preserve">
     <value>解除</value>
   </data>
   <data name="remove1.ToolTip" xml:space="preserve">
-    <value>解除する内容を表示します。「適用」を押すと保存されます</value>
+    <value>すぐに解除します。元の設定ファイルはバックアップされます</value>
   </data>
   <data name="add2.Text" xml:space="preserve">
     <value>登録</value>
   </data>
   <data name="add2.ToolTip" xml:space="preserve">
-    <value>登録または更新する内容を表示します。「適用」を押すと保存されます</value>
+    <value>すぐに登録 (または更新) します。元の設定ファイルはバックアップされます</value>
   </data>
   <data name="remove2.Text" xml:space="preserve">
     <value>解除</value>
   </data>
   <data name="remove2.ToolTip" xml:space="preserve">
-    <value>解除する内容を表示します。「適用」を押すと保存されます</value>
+    <value>すぐに解除します。元の設定ファイルはバックアップされます</value>
   </data>
   <data name="labelChanges.Text" xml:space="preserve">
     <value>変更内容</value>
@@ -169,17 +169,11 @@
   <data name="macros.ToolTip" xml:space="preserve">
     <value>AI アシスタントに実行を許可するマクロを選びます</value>
   </data>
-  <data name="apply.Text" xml:space="preserve">
-    <value>適用</value>
-  </data>
-  <data name="apply.ToolTip" xml:space="preserve">
-    <value>変更を保存します。元の設定ファイルはバックアップされます</value>
-  </data>
   <data name="close.Text" xml:space="preserve">
     <value>閉じる</value>
   </data>
   <data name="close.ToolTip" xml:space="preserve">
-    <value>適用していない変更を破棄して閉じます</value>
+    <value>このウィンドウを閉じます</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
     <value>Claude Desktop/Code</value>
@@ -191,8 +185,8 @@
     <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>1. 使っている AI アシスタントの「登録」を押します。
-2. 変更内容を確かめ、AI アシスタントを終了してから「適用」を押します。
+    <value>1. 使っている AI アシスタントを終了します。
+2. そのアシスタントの「登録」を押します。すぐに設定が保存されます。
 3. AI アシスタントを起動し直します。
 「設定未検出」のときは、そのアプリを一度起動してから、このウィンドウを開き直してください。</value>
   </data>

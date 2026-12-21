@@ -116,37 +116,37 @@
     <value>注册</value>
   </data>
   <data name="add0.ToolTip" xml:space="preserve">
-    <value>预览注册或更新</value>
+    <value>立即注册（或更新）。会备份现有的设置文件</value>
   </data>
   <data name="remove0.Text" xml:space="preserve">
     <value>移除</value>
   </data>
   <data name="remove0.ToolTip" xml:space="preserve">
-    <value>预览移除</value>
+    <value>立即移除。会备份现有的设置文件</value>
   </data>
   <data name="add1.Text" xml:space="preserve">
     <value>注册</value>
   </data>
   <data name="add1.ToolTip" xml:space="preserve">
-    <value>预览注册或更新</value>
+    <value>立即注册（或更新）。会备份现有的设置文件</value>
   </data>
   <data name="remove1.Text" xml:space="preserve">
     <value>移除</value>
   </data>
   <data name="remove1.ToolTip" xml:space="preserve">
-    <value>预览移除</value>
+    <value>立即移除。会备份现有的设置文件</value>
   </data>
   <data name="add2.Text" xml:space="preserve">
     <value>注册</value>
   </data>
   <data name="add2.ToolTip" xml:space="preserve">
-    <value>预览注册或更新</value>
+    <value>立即注册（或更新）。会备份现有的设置文件</value>
   </data>
   <data name="remove2.Text" xml:space="preserve">
     <value>移除</value>
   </data>
   <data name="remove2.ToolTip" xml:space="preserve">
-    <value>预览移除</value>
+    <value>立即移除。会备份现有的设置文件</value>
   </data>
   <data name="labelChanges.Text" xml:space="preserve">
     <value>更改内容</value>
@@ -169,17 +169,11 @@
   <data name="macros.ToolTip" xml:space="preserve">
     <value>选择 AI 可以运行的已保存的宏</value>
   </data>
-  <data name="apply.Text" xml:space="preserve">
-    <value>应用</value>
-  </data>
-  <data name="apply.ToolTip" xml:space="preserve">
-    <value>备份并保存更改</value>
-  </data>
   <data name="close.Text" xml:space="preserve">
     <value>关闭</value>
   </data>
   <data name="close.ToolTip" xml:space="preserve">
-    <value>关闭并放弃未应用的更改</value>
+    <value>关闭此窗口</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
     <value>Claude Desktop/Code</value>
@@ -191,8 +185,8 @@
     <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>1. 按所用 AI 助手右侧的“注册”。
-2. 确认更改内容，退出 AI 助手，然后按“应用”。
+    <value>1. 退出所用的 AI 助手。
+2. 按其右侧的“注册”。设置会立即保存。
 3. 重新启动 AI 助手。
 “未找到设置”表示该应用未安装，或从未启动过。</value>
   </data>

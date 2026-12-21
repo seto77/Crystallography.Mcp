@@ -13,7 +13,7 @@ public partial class FormMcpSetup : Form
     // 261220Cl 追加: 1 行 = 1 つの名前で見せるアプリの組。Claude Desktop と Claude Code は設定ファイルが別なので、両方に同時に登録する (作者の指示: 分けて見せると使う人が混乱する)
     private static readonly Client[][] Rows = [[Client.Desktop, Client.ClaudeCode], [Client.Codex], [Client.Antigravity]];
     // private SetupPlan pending; // 261220Cl 変更前
-    private SetupPlan[] pending; // 261220Cl 変更: 1 行の分をまとめて適用する
+    // private SetupPlan[] pending; // 261220Cl 変更: 1 行の分をまとめて適用する。261221Cl 変更前 (「適用」のボタンをやめ、押したらすぐ保存するので、保留の計画は持たない)
     private readonly string registerText, instructions;
     // private readonly string exe = string.Equals(Path.GetFileName(Environment.ProcessPath), "dotnet.exe", StringComparison.OrdinalIgnoreCase) // 261218Cl 変更前 (2 行)
     //     ? Path.Combine(AppContext.BaseDirectory, "ReciPro.exe") : Environment.ProcessPath;
@@ -35,8 +35,8 @@ public partial class FormMcpSetup : Form
     public void RefreshClients(McpRegistration registration = null)
     {
         app = registration ?? app ?? throw new ArgumentNullException(nameof(registration)); // 261218Cl 追加: 2 回目からは前の値 (適用・解除の後の更新)
-        pending = null;
-        apply.Enabled = false;
+        // pending = null; // 261221Cl 変更前 (2 行)
+        // apply.Enabled = false;
         macros.Visible = app.Macros != null; // 261220Cl 追加
         help.Visible = !string.IsNullOrEmpty(app.HelpUrl); // 261220Cl 追加: 説明のページが無いアプリでは出さない
         preview.Text = instructions;
@@ -102,6 +102,8 @@ public partial class FormMcpSetup : Form
     private static string States(SetupPlan[] plans) => string.Join(",", plans.Select(p => p.State)); // 確認の間に状態が変わっていないかを比べる
 
     // 261213Ch 追加。変更前の実行パス以外の既存値を表示しない。
+    // 261221Cl 変更 (作者の指示 12-21): 「登録」「解除」を押したらすぐに保存する (旧: 変更内容を見せて「適用」を待つ。「適用」を押すのは手間なだけだった)。
+    // 変更内容の欄には、書き換えたファイルと実行パスを残す
     private void Preview_Click(object sender, EventArgs e)
     {
         int row = sender == add0 || sender == remove0 ? 0 : sender == add1 || sender == remove1 ? 1 : 2; // 261220Cl 変更: 旧 var client = …
@@ -115,7 +117,7 @@ public partial class FormMcpSetup : Form
             notice.Text = Failed;
             return;
         }
-        pending = plans;
+        // pending = plans; // 261221Cl 変更前
         string name = Names(plans);
         // 261217Cl 変更: パスと変更の行の間の空行を省く (窓を詰めたので、変更の行が欄の下で切れないように)
         //preview.Text = $"{name}    ·    recipro    ·    {((Button)sender).Text}\r\n{plan.FileName}\r\n\r\n" +
@@ -125,31 +127,34 @@ public partial class FormMcpSetup : Form
         //     (plan.Exe != null ? $"+   \"{plan.Exe}\" --mcp" : "");
         // if (plan.Current != null && !plan.CanRemove)
         //     preview.AppendText("\r\n" + ExtraSettings);
-        preview.Text = string.Join("\r\n", // 261220Cl 変更: 書き換えるファイルをすべて並べる (新しく作るものには印)。実行するパスはどのアプリも同じなので 1 回だけ
+        // preview.Text = string.Join("\r\n", // 261220Cl 変更: 書き換えるファイルをすべて並べる (新しく作るものには印)。実行するパスはどのアプリも同じなので 1 回だけ。261221Cl 変更前 (1 行)
+        var summary = string.Join("\r\n", // 261221Cl 変更: 保存した後に欄へ出す (保存の後の RefreshClients が欄を手順の文へ戻すため)
             [$"{name}    ·    {app.Name}    ·    {((Button)sender).Text}",
              .. plans.Select(p => p.FileName + (p.Create ? $"   ({NewFile})" : "")),
              .. plans.Where(p => p.Current != null).Select(p => $"−   \"{p.Current}\" --mcp").Distinct(StringComparer.OrdinalIgnoreCase),
              .. plans.Where(p => p.Exe != null).Select(p => $"+   \"{p.Exe}\" --mcp").Distinct(),
              .. all.Where(p => p.Current != null && !p.CanRemove).Select(p => ClientName(p.Client) + " — " + ExtraSettings)]);
-        preview.Select(0, 0);
-        preview.ScrollToCaret();
-        notice.Text = string.Format(Localization.Loc(
-            en: "Quit {0} before applying. Existing settings files will be backed up.", ja: "{0} を終了してから適用してください。既存の設定ファイルはバックアップされます。",
-            // 261220Ch: 訳文を更新。
-            de: "Beenden Sie {0} vor dem Anwenden. Vorhandene Einstellungsdateien werden gesichert.", fr: "Quittez {0} avant de cliquer sur « Appliquer ». Les fichiers de configuration existants seront sauvegardés.",
-            es: "Cierre {0} antes de pulsar «Aplicar». Se hará una copia de seguridad de los archivos de configuración existentes.", pt: "Feche {0} antes de clicar em “Aplicar”. Será feito um backup dos arquivos de configuração.",
-            it: "Chiudi {0} prima di premere «Applica». ReciPro farà un backup dei file di configurazione esistenti.", ru: "Перед применением изменений закройте {0}. Будут созданы резервные копии файлов настроек.",
-            zhHans: "请退出 {0}，再单击“应用”。程序会备份现有的设置文件。", zhHant: "請先結束 {0} 再套用。將備份現有的設定檔。",
-            ko: "{0} 앱을 종료한 뒤 적용하세요. 기존 설정 파일은 백업됩니다."), name);
-        apply.Enabled = true;
+        // preview.Select(0, 0); // 261221Cl 変更前 (13 行: 変更内容を見せ、終了してから「適用」を押すよう案内していた。終了の案内は手順の文 (preview.Text) の 1 番目へ移した)
+        // preview.ScrollToCaret();
+        // notice.Text = string.Format(Localization.Loc(
+        //     en: "Quit {0} before applying. Existing settings files will be backed up.", ja: "{0} を終了してから適用してください。既存の設定ファイルはバックアップされます。",
+        //     // 261220Ch: 訳文を更新。
+        //     de: "Beenden Sie {0} vor dem Anwenden. Vorhandene Einstellungsdateien werden gesichert.", fr: "Quittez {0} avant de cliquer sur « Appliquer ». Les fichiers de configuration existants seront sauvegardés.",
+        //     es: "Cierre {0} antes de pulsar «Aplicar». Se hará una copia de seguridad de los archivos de configuración existentes.", pt: "Feche {0} antes de clicar em “Aplicar”. Será feito um backup dos arquivos de configuração.",
+        //     it: "Chiudi {0} prima di premere «Applica». ReciPro farà un backup dei file di configurazione esistenti.", ru: "Перед применением изменений закройте {0}. Будут созданы резервные копии файлов настроек.",
+        //     zhHans: "请退出 {0}，再单击“应用”。程序会备份现有的设置文件。", zhHant: "請先結束 {0} 再套用。將備份現有的設定檔。",
+        //     ko: "{0} 앱을 종료한 뒤 적용하세요. 기존 설정 파일은 백업됩니다."), name);
+        // apply.Enabled = true;
+        ApplyPlans(plans, summary); // 261221Cl 追加
     }
 
     // 261213Ch 追加
-    private void Apply_Click(object sender, EventArgs e)
+    // private void Apply_Click(object sender, EventArgs e) // 261221Cl 変更前 (「適用」のボタンから呼んでいた)
+    private void ApplyPlans(SetupPlan[] plans, string summary) // 261221Cl 変更: 「登録」「解除」から直接呼ぶ。summary = 変更内容の欄に残す文
     {
-        if (pending == null) return;
+        // if (pending == null) return; // 261221Cl 変更前
         // 261220Cl 変更: 行のアプリすべてに順に書く。一部だけ失敗したら、どれがどうなったかを欄に並べる (旧: 1 アプリ)
-        var plans = pending;
+        // var plans = pending; // 261221Cl 変更前
         var results = new List<(string Name, bool Saved, string Backup)>();
         foreach (var plan in plans)
         {
@@ -157,6 +162,8 @@ public partial class FormMcpSetup : Form
             results.Add((ClientName(plan.Client), ok, copy));
         }
         RefreshClients();
+        preview.Text = summary; // 261221Cl 追加: 何を書き換えたかを残す (一部だけ失敗したときは下でアプリごとの結果に置き換える)
+        preview.Select(0, 0);
         string saved = Localization.Loc(
                 en: "Saved. Restart {0}.", ja: "設定を保存しました。{0} を起動し直してください。",
                 de: "Gespeichert. Starten Sie {0} neu.", fr: "Enregistré. Redémarrez {0}.",

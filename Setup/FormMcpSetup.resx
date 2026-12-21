@@ -125,37 +125,37 @@
     <value>Register</value>
   </data>
   <data name="add0.ToolTip" xml:space="preserve">
-    <value>Preview registration or update</value>
+    <value>Register (or update) now. Existing settings files are backed up</value>
   </data>
   <data name="remove0.Text" xml:space="preserve">
     <value>Remove</value>
   </data>
   <data name="remove0.ToolTip" xml:space="preserve">
-    <value>Preview removal</value>
+    <value>Remove now. Existing settings files are backed up</value>
   </data>
   <data name="add1.Text" xml:space="preserve">
     <value>Register</value>
   </data>
   <data name="add1.ToolTip" xml:space="preserve">
-    <value>Preview registration or update</value>
+    <value>Register (or update) now. Existing settings files are backed up</value>
   </data>
   <data name="remove1.Text" xml:space="preserve">
     <value>Remove</value>
   </data>
   <data name="remove1.ToolTip" xml:space="preserve">
-    <value>Preview removal</value>
+    <value>Remove now. Existing settings files are backed up</value>
   </data>
   <data name="add2.Text" xml:space="preserve">
     <value>Register</value>
   </data>
   <data name="add2.ToolTip" xml:space="preserve">
-    <value>Preview registration or update</value>
+    <value>Register (or update) now. Existing settings files are backed up</value>
   </data>
   <data name="remove2.Text" xml:space="preserve">
     <value>Remove</value>
   </data>
   <data name="remove2.ToolTip" xml:space="preserve">
-    <value>Preview removal</value>
+    <value>Remove now. Existing settings files are backed up</value>
   </data>
   <data name="labelChanges.Text" xml:space="preserve">
     <value>Changes</value>
@@ -178,17 +178,11 @@
   <data name="macros.ToolTip" xml:space="preserve">
     <value>Choose which saved macros AI may run</value>
   </data>
-  <data name="apply.Text" xml:space="preserve">
-    <value>Apply</value>
-  </data>
-  <data name="apply.ToolTip" xml:space="preserve">
-    <value>Back up and save these changes</value>
-  </data>
   <data name="close.Text" xml:space="preserve">
     <value>Close</value>
   </data>
   <data name="close.ToolTip" xml:space="preserve">
-    <value>Close without applying pending changes</value>
+    <value>Close this window</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
     <value>Claude Desktop/Code</value>
@@ -200,8 +194,8 @@
     <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>1. Press Register for the AI assistant you use.
-2. Review the changes, quit the AI assistant, then press Apply.
+    <value>1. Quit the AI assistant you use.
+2. Press Register for it. The settings are saved at once.
 3. Start the AI assistant again.
 “Settings not found” means that the app is not installed or has never been started.</value>
   </data>

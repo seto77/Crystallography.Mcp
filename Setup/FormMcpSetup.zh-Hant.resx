@@ -116,37 +116,37 @@
     <value>註冊</value>
   </data>
   <data name="add0.ToolTip" xml:space="preserve">
-    <value>預覽註冊或更新</value>
+    <value>立即註冊（或更新）。會備份現有的設定檔</value>
   </data>
   <data name="remove0.Text" xml:space="preserve">
     <value>移除</value>
   </data>
   <data name="remove0.ToolTip" xml:space="preserve">
-    <value>預覽移除</value>
+    <value>立即移除。會備份現有的設定檔</value>
   </data>
   <data name="add1.Text" xml:space="preserve">
     <value>註冊</value>
   </data>
   <data name="add1.ToolTip" xml:space="preserve">
-    <value>預覽註冊或更新</value>
+    <value>立即註冊（或更新）。會備份現有的設定檔</value>
   </data>
   <data name="remove1.Text" xml:space="preserve">
     <value>移除</value>
   </data>
   <data name="remove1.ToolTip" xml:space="preserve">
-    <value>預覽移除</value>
+    <value>立即移除。會備份現有的設定檔</value>
   </data>
   <data name="add2.Text" xml:space="preserve">
     <value>註冊</value>
   </data>
   <data name="add2.ToolTip" xml:space="preserve">
-    <value>預覽註冊或更新</value>
+    <value>立即註冊（或更新）。會備份現有的設定檔</value>
   </data>
   <data name="remove2.Text" xml:space="preserve">
     <value>移除</value>
   </data>
   <data name="remove2.ToolTip" xml:space="preserve">
-    <value>預覽移除</value>
+    <value>立即移除。會備份現有的設定檔</value>
   </data>
   <data name="labelChanges.Text" xml:space="preserve">
     <value>變更內容</value>
@@ -169,17 +169,11 @@
   <data name="macros.ToolTip" xml:space="preserve">
     <value>選擇 AI 可以執行的已儲存的巨集</value>
   </data>
-  <data name="apply.Text" xml:space="preserve">
-    <value>套用</value>
-  </data>
-  <data name="apply.ToolTip" xml:space="preserve">
-    <value>備份並儲存變更</value>
-  </data>
   <data name="close.Text" xml:space="preserve">
     <value>關閉</value>
   </data>
   <data name="close.ToolTip" xml:space="preserve">
-    <value>關閉並捨棄未套用的變更</value>
+    <value>關閉此視窗</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
     <value>Claude Desktop/Code</value>
@@ -191,8 +185,8 @@
     <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>1. 按所用 AI 助理右側的「註冊」。
-2. 確認變更內容，結束 AI 助理，然後按「套用」。
+    <value>1. 結束所用的 AI 助理。
+2. 按其右側的「註冊」。設定會立即儲存。
 3. 重新啟動 AI 助理。
 「找不到設定」表示該應用程式未安裝，或從未啟動過。</value>
   </data>

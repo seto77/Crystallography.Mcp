@@ -116,37 +116,37 @@
     <value>Добавить</value>
   </data>
   <data name="add0.ToolTip" xml:space="preserve">
-    <value>Проверить добавление или обновление</value>
+    <value>Сразу добавить или обновить. Будут созданы резервные копии файлов настроек</value>
   </data>
   <data name="remove0.Text" xml:space="preserve">
     <value>Удалить</value>
   </data>
   <data name="remove0.ToolTip" xml:space="preserve">
-    <value>Проверить удаление</value>
+    <value>Сразу удалить. Будут созданы резервные копии файлов настроек</value>
   </data>
   <data name="add1.Text" xml:space="preserve">
     <value>Добавить</value>
   </data>
   <data name="add1.ToolTip" xml:space="preserve">
-    <value>Проверить добавление или обновление</value>
+    <value>Сразу добавить или обновить. Будут созданы резервные копии файлов настроек</value>
   </data>
   <data name="remove1.Text" xml:space="preserve">
     <value>Удалить</value>
   </data>
   <data name="remove1.ToolTip" xml:space="preserve">
-    <value>Проверить удаление</value>
+    <value>Сразу удалить. Будут созданы резервные копии файлов настроек</value>
   </data>
   <data name="add2.Text" xml:space="preserve">
     <value>Добавить</value>
   </data>
   <data name="add2.ToolTip" xml:space="preserve">
-    <value>Проверить добавление или обновление</value>
+    <value>Сразу добавить или обновить. Будут созданы резервные копии файлов настроек</value>
   </data>
   <data name="remove2.Text" xml:space="preserve">
     <value>Удалить</value>
   </data>
   <data name="remove2.ToolTip" xml:space="preserve">
-    <value>Проверить удаление</value>
+    <value>Сразу удалить. Будут созданы резервные копии файлов настроек</value>
   </data>
   <data name="labelChanges.Text" xml:space="preserve">
     <value>Изменения</value>
@@ -169,17 +169,11 @@
   <data name="macros.ToolTip" xml:space="preserve">
     <value>Выбрать макросы, которые может выполнять ИИ</value>
   </data>
-  <data name="apply.Text" xml:space="preserve">
-    <value>Применить</value>
-  </data>
-  <data name="apply.ToolTip" xml:space="preserve">
-    <value>Создать резервную копию и сохранить</value>
-  </data>
   <data name="close.Text" xml:space="preserve">
     <value>Закрыть</value>
   </data>
   <data name="close.ToolTip" xml:space="preserve">
-    <value>Закрыть без применения ожидающих изменений</value>
+    <value>Закрыть это окно</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
     <value>Claude Desktop/Code</value>
@@ -191,8 +185,8 @@
     <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>1. Нажмите «Добавить» рядом с ИИ-ассистентом, которым вы пользуетесь.
-2. Проверьте изменения, закройте ИИ-ассистент и нажмите «Применить».
+    <value>1. Закройте ИИ-ассистент, которым вы пользуетесь.
+2. Нажмите «Добавить» рядом с ним. Настройки сохраняются сразу.
 3. Снова запустите ИИ-ассистент.
 «Настройки не найдены»: приложение не установлено или ни разу не запускалось.</value>
   </data>

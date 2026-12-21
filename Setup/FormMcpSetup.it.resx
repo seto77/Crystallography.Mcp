@@ -116,37 +116,37 @@
     <value>Registra</value>
   </data>
   <data name="add0.ToolTip" xml:space="preserve">
-    <value>Controlla la registrazione o l’aggiornamento</value>
+    <value>Registra (o aggiorna) subito. Viene creato un backup dei file esistenti</value>
   </data>
   <data name="remove0.Text" xml:space="preserve">
     <value>Rimuovi</value>
   </data>
   <data name="remove0.ToolTip" xml:space="preserve">
-    <value>Controlla la rimozione</value>
+    <value>Rimuovi subito. Viene creato un backup dei file esistenti</value>
   </data>
   <data name="add1.Text" xml:space="preserve">
     <value>Registra</value>
   </data>
   <data name="add1.ToolTip" xml:space="preserve">
-    <value>Controlla la registrazione o l’aggiornamento</value>
+    <value>Registra (o aggiorna) subito. Viene creato un backup dei file esistenti</value>
   </data>
   <data name="remove1.Text" xml:space="preserve">
     <value>Rimuovi</value>
   </data>
   <data name="remove1.ToolTip" xml:space="preserve">
-    <value>Controlla la rimozione</value>
+    <value>Rimuovi subito. Viene creato un backup dei file esistenti</value>
   </data>
   <data name="add2.Text" xml:space="preserve">
     <value>Registra</value>
   </data>
   <data name="add2.ToolTip" xml:space="preserve">
-    <value>Controlla la registrazione o l’aggiornamento</value>
+    <value>Registra (o aggiorna) subito. Viene creato un backup dei file esistenti</value>
   </data>
   <data name="remove2.Text" xml:space="preserve">
     <value>Rimuovi</value>
   </data>
   <data name="remove2.ToolTip" xml:space="preserve">
-    <value>Controlla la rimozione</value>
+    <value>Rimuovi subito. Viene creato un backup dei file esistenti</value>
   </data>
   <data name="labelChanges.Text" xml:space="preserve">
     <value>Modifiche</value>
@@ -169,17 +169,11 @@
   <data name="macros.ToolTip" xml:space="preserve">
     <value>Scegli quali macro salvate può eseguire l’IA</value>
   </data>
-  <data name="apply.Text" xml:space="preserve">
-    <value>Applica</value>
-  </data>
-  <data name="apply.ToolTip" xml:space="preserve">
-    <value>Crea un backup e salva</value>
-  </data>
   <data name="close.Text" xml:space="preserve">
     <value>Chiudi</value>
   </data>
   <data name="close.ToolTip" xml:space="preserve">
-    <value>Chiudi senza applicare le modifiche in sospeso</value>
+    <value>Chiudi questa finestra</value>
   </data>
   <data name="client0.Text" xml:space="preserve">
     <value>Claude Desktop/Code</value>
@@ -191,8 +185,8 @@
     <value>Google Antigravity</value>
   </data>
   <data name="preview.Text" xml:space="preserve">
-    <value>1. Premi «Registra» accanto all’assistente IA che usi.
-2. Controlla le modifiche, chiudi l’assistente IA, poi premi «Applica».
+    <value>1. Chiudi l’assistente IA che usi.
+2. Premi «Registra» accanto ad esso. Le impostazioni vengono salvate subito.
 3. Riavvia l’assistente IA.
 «Impostazioni non trovate» significa che l’app non è installata o non è mai stata avviata.</value>
   </data>
