@@ -24,6 +24,8 @@ public static class Disclosure
     {
         ["ADP_SYMMETRIZED"] = ("The anisotropic displacement parameters of some sites break the site symmetry in the file and were averaged over the site-symmetry operations.",
             "一部の原子サイトの異方性原子変位パラメータがサイト対称性を満たしていないため、サイト対称性に従って各成分を平均しました。"),
+        ["SITES_OVERLAP"] = ("In the imported structure, some atoms lie within 0.5 Å of each other although their occupancies add up to more than 1, which cannot occur in a real crystal. The scattering from these positions is too strong in every calculation.", // 261225Cl 追加 (席の名前は書かない)
+            "読み込んだ結晶構造では、0.5 Å 以内に重なる原子の占有率の和が 1 を超える席があります。実際の結晶にはありえない配置です。どの計算でも、この位置の散乱が強くなりすぎます。"),
     };
 
     /// <summary>私有の入力の注記。全部を返す設定でなければ、席の名前・計算で選んだ指数などを書く注記を定型の文に替える。strict では符号だけ。

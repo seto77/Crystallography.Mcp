@@ -313,6 +313,11 @@ public static class CrystalCatalog
             notes.Add(new McpNote("ADP_SYMMETRIZED",
                 $"{c.name} (AMCSD {num}): the anisotropic displacement parameters of {string.Join(", ", sym)} break the site symmetry in the source record and were averaged over the site-symmetry operations.",
                 $"{c.name} (AMCSD {num}): {string.Join(", ", sym)} の異方性原子変位パラメータがサイト対称性を満たしていないため、サイト対称性に従って各成分を平均しました。"));
+        // 261225Cl 追加 (作者の決定 12-25): 原子が重なって占有率の和が 1 を超える、実在しない席
+        if (crystal.GetOverfilledSites() is { Length: > 0 } overlap)
+            notes.Add(new McpNote("SITES_OVERLAP",
+                $"{c.name} (AMCSD {num}): atoms lie within 0.5 Å of each other although their occupancies add up to more than 1, which cannot occur in a real crystal: {string.Join("; ", overlap)}. The scattering from these positions is too strong in every calculation. Another record of the same mineral may be better.",
+                $"{c.name} (AMCSD {num}): 0.5 Å 以内に重なる原子の占有率の和が 1 を超えています。実際の結晶にはありえない配置です: {string.Join("; ", overlap)}。どの計算でも、この位置の散乱が強くなりすぎます。同じ鉱物の別のレコードを使うほうがよいことがあります。"));
         var r = new ResolvedCrystal($"{recordKey}@{sha[..16]}", recordKey, sha, c, m, "public", entry, [.. notes]);
         resolved.TryAdd(r.CrystalId, r);
         return r;
@@ -344,6 +349,11 @@ public static class CrystalCatalog
             notes.Add(new McpNote("ADP_SYMMETRIZED",
                 $"The anisotropic displacement parameters of {string.Join(", ", sym)} break the site symmetry in the file and were averaged over the site-symmetry operations.",
                 $"{string.Join(", ", sym)} の異方性原子変位パラメータがサイト対称性を満たしていないため、サイト対称性に従って各成分を平均しました。"));
+        // 261225Cl 追加 (作者の決定 12-25): 原子が重なって占有率の和が 1 を超える、実在しない席
+        if (crystal.GetOverfilledSites() is { Length: > 0 } overlap)
+            notes.Add(new McpNote("SITES_OVERLAP",
+                $"In the imported structure, atoms lie within 0.5 Å of each other although their occupancies add up to more than 1, which cannot occur in a real crystal: {string.Join("; ", overlap)}. The scattering from these positions is too strong in every calculation.",
+                $"読み込んだ結晶構造では、0.5 Å 以内に重なる原子の占有率の和が 1 を超えています。実際の結晶にはありえない配置です: {string.Join("; ", overlap)}。どの計算でも、この位置の散乱が強くなりすぎます。"));
         // var id = $"user:{sha[..16]}"; // 261211Cl 変更前 (3 行)
         // var r = new ResolvedCrystal(id, "user", sha, c, null, "user", null, [.. notes], source, fileSha256);
         // resolved[id] = r; // 同じ内容をもう一度読んだら、新しい出所で置き換える
