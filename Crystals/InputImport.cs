@@ -232,9 +232,17 @@ public static class InputImport
     {
         Crystal2 c2;
         var skipped = new List<string>(); // 261211Cl 追加: 元素を決められずに落ちた席
+        var report = new CifReadReport(); // 261219Cl 追加: 空間群 (の設定) を決められずに読まなかったかを知る
         // try { c2 = ConvertCrystalData.ConvertFromCifText(block); } // 261211Cl 変更前
-        try { c2 = ConvertCrystalData.ConvertFromCifText(block, skipped); }
+        // try { c2 = ConvertCrystalData.ConvertFromCifText(block, skipped); } // 261219Cl 変更前
+        try { c2 = ConvertCrystalData.ConvertFromCifText(block, skipped, report); } // 261219Cl 変更
         catch (Exception e) { Console.Error.WriteLine($"{McpApplication.LogTag} import_input: {e.GetType().Name}"); c2 = null; } // 文面は外へ出さない (中身を含みうる)
+        // 261219Cl 追加: 空間群の名前を見つけられない・名前が無く対称操作の集合がどの設定とも合わないときは、読めないファイル (CIF_PARSE_FAILED) と分ける。
+        //   名前が無くても完全な対称操作の並びがあれば、コアが設定を決めるようになったので、その旨も案内する (codex2 261219 a3 §6)
+        const string unknownSpaceGroupSuggestion = "The file needs a recognized space-group symbol (_space_group_name_H-M_alt, _symmetry_space_group_name_H-M or _space_group_name_Hall) "
+            + "or the complete list of symmetry operations (_space_group_symop_operation_xyz), consistent with any space-group number given; a number alone does not fix the setting.";
+        if (c2 == null && report.SpaceGroupNotFound)
+            throw Fail("CIF_UNKNOWN_SPACE_GROUP", "The space group could not be identified.", suggestion: unknownSpaceGroupSuggestion);
         Crystal crystal = null;
         try { crystal = c2?.ToCrystal(); } catch (Exception e) { Console.Error.WriteLine($"{McpApplication.LogTag} import_input: {e.GetType().Name}"); }
         if (c2 == null || crystal == null)
@@ -247,8 +255,9 @@ public static class InputImport
             throw Fail("CIF_INVALID_CELL", "The CIF has no valid unit cell (_cell_length_a/b/c and _cell_angle_alpha/beta/gamma).");
         // 261211Cl 追加 (codex2 査読 r_import): 空間群を決められない (番号だけ等)・元素を決められない席・座標や占有率の無い席は、黙って計算に渡さない
         if (crystal.SymmetrySeriesNumber <= 0)
-            throw Fail("CIF_UNKNOWN_SPACE_GROUP", "The space group could not be identified.",
-                suggestion: "The file needs _space_group_name_H-M_alt (or _symmetry_space_group_name_H-M) or _space_group_name_Hall; a number alone does not fix the setting.");
+            // throw Fail("CIF_UNKNOWN_SPACE_GROUP", "The space group could not be identified.", // 261219Cl 変更前 (2 行)
+            //     suggestion: "The file needs _space_group_name_H-M_alt (or _symmetry_space_group_name_H-M) or _space_group_name_Hall; a number alone does not fix the setting.");
+            throw Fail("CIF_UNKNOWN_SPACE_GROUP", "The space group could not be identified.", suggestion: unknownSpaceGroupSuggestion); // 261219Cl 変更
         if (skipped.Count > 0)
             throw Fail("CIF_UNKNOWN_ELEMENT", $"The element of {skipped.Count} atom site(s) could not be identified from _atom_site_type_symbol or the label.",
                 // suggestion: "Fix the type symbols in the file (for example Fe2+ or Fe), or open it in ReciPro to check."); // 261218Cl 変更前
