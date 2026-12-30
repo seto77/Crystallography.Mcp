@@ -175,7 +175,8 @@ public static class PowderPatternTool
         catch (ArgumentException e)
         {
             // 誤りの元の引数を指す: 下限 (小さい d) の誤りは 2θ の上限か d の下限、範囲が空・上限が小さすぎるときは 2θ の下限か d の上限、なければ波長
-            var low = e.Message.Contains("smallest");
+            //var low = e.Message.Contains("smallest"); // 261231Cl 変更前
+            var low = e.Message.Contains("smallest d-spacing"); // 261231Cl 変更: 範囲が空のときの文 ("… is below the smallest …") には当てない
             string[] order = low ? ["two_theta_max_deg", "d_min_angstrom", "two_theta_min_deg", "d_max_angstrom"] : ["two_theta_min_deg", "d_max_angstrom", "two_theta_max_deg", "d_min_angstrom"];
             throw Invalid(e.Message, "/" + (order.FirstOrDefault(args.Has) ?? given.FirstOrDefault() ?? "wavelength_angstrom"));
         }

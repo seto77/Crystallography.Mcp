@@ -433,7 +433,8 @@ public static class CrystalCatalog
     static SortedDictionary<string, double> FormulaCounts(string s)
     {
         s = s.Normalize(NormalizationForm.FormKC).Replace(" ", "");
-        var m = Regex.Matches(s, @"([A-Z][a-z]?)(\d*\.?\d*)");
+        //var m = Regex.Matches(s, @"([A-Z][a-z]?)(\d*\.?\d*)"); // 261231Cl 変更前
+        var m = Regex.Matches(s, @"([A-Z][a-z]?)(\d+\.?\d*|\.\d+|)"); // 261231Cl 変更: "." だけは数と読まない ("NaCl." は化学式として読めない。以前は double.Parse(".") が例外を投げた)
         if (m.Count == 0 || m.Sum(x => x.Length) != s.Length) return null;
         var d = new SortedDictionary<string, double>(StringComparer.Ordinal);
         foreach (Match x in m)
