@@ -49,13 +49,13 @@ public static class PowderPatternTool
               "additionalProperties": false
             }
             """, readOnly: true, idempotent: true),
-        (args, ct) => ValueTask.FromResult(Run(args)),
+        (args, ct) => ValueTask.FromResult(Run(args, ct)), // 261231Cl ct を追加
         ["crystal_id", "radiation", "xray_line", "energy_kev", "wavelength_angstrom", "voltage_kv", "two_theta_max_deg", "two_theta_min_deg", "d_min_angstrom", "d_max_angstrom",
          "anomalous_dispersion", "min_relative_intensity", "sort_by", "max_peaks"]);
 
     static McpToolException Invalid(string message, string field) => new(new McpError("INVALID_ARGUMENT", message, field));
 
-    static CallToolResult Run(McpArgs args)
+    static CallToolResult Run(McpArgs args, CancellationToken ct) // 261231Cl ct を追加
     {
         var r = CrystalCatalog.Get(args.String("crystal_id", 1, 160, required: true));
         var policy = ResultStore.ReturnPolicy;
@@ -171,7 +171,7 @@ public static class PowderPatternTool
         var maxPeaks = args.Int("max_peaks", 1, 500, 50);
 
         PowderPattern.Result res;
-        try { res = PowderPattern.Compute(c, source, lambdaNm, dMinNm, dMaxNm, anomalous, withI); }
+        try { res = PowderPattern.Compute(c, source, lambdaNm, dMinNm, dMaxNm, anomalous, withI, ct); } // 261231Cl ct を追加
         catch (ArgumentException e)
         {
             // 誤りの元の引数を指す: 下限 (小さい d) の誤りは 2θ の上限か d の下限、範囲が空・上限が小さすぎるときは 2θ の下限か d の上限、なければ波長
