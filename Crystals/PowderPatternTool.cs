@@ -223,7 +223,8 @@ public static class PowderPatternTool
         text.Append(electron ? "  d (Å)    2θ (mrad)" : "  d (Å)    2θ (°)   ").Append(hasI ? "   I    " : "").Append("  mult  reflections\n");
         foreach (var p in shown.Take(40))
         {
-            text.Append($"  {F(p.DNm * 10, "0.0000"),-8} {F(electron ? p.TwoThetaRad * 1000 : p.TwoThetaRad * 180 / Math.PI, electron ? "0.000" : "0.000"),-9}");
+            // text.Append($"  {F(p.DNm * 10, "0.0000"),-8} {F(electron ? p.TwoThetaRad * 1000 : p.TwoThetaRad * 180 / Math.PI, electron ? "0.000" : "0.000"),-9}"); // 261230Cl 変更前
+            text.Append($"  {F(p.DNm * 10, "0.0000"),-8} {F(electron ? p.TwoThetaRad * 1000 : p.TwoThetaRad * 180 / Math.PI, "0.000"),-9}"); // 261230Cl 変更
             if (hasI) text.Append($" {F(p.Intensity, "0.0"),6}");
             text.Append($"  {p.Multiplicity,4}  {string.Join(" + ", p.Reflections.Select(x => label(x.Hkl)))}\n");
         }

@@ -12,8 +12,8 @@ namespace Crystallography.Mcp;
 
 /// <summary>261211Cl 追加: import_input (利用者のファイルの読み込み)。第 1 版は CIF。由来は user (設計 §9.3)。
 /// 読む範囲は任意のローカルパス (作者の回答 12-11): UNC・ネットワークのドライブ・UNC を指すリンクは拒み、8 MiB まで。
-/// 返す中身は settings.json の return_policy で決まる (all = 全部、by_origin = 化学式・空間群・格子まで、strict = 席の数・ADP の有無・注記の符号だけ)。
-/// ファイルの中身・パス・読めなかった理由の文面は返さない (CIF でないファイルを読まされても中身が外へ出ない)</summary>
+/// 返す中身は settings.json の return_policy で決まる (all = 全部、by_origin = 化学式・空間群・格子まで、strict = 席の数・ADP の有無・一部の注記の符号だけ)。
+/// ファイルの中身・パス・読めなかった理由の文面は返さない (CIF でないファイルを読まされても中身が外へ出ない) (261230Cl 訂正)</summary>
 public static class InputImport
 {
     const long MaxBytes = 8L << 20;
@@ -127,8 +127,9 @@ public static class InputImport
             if (final.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase) || Remote(final.StartsWith(@"\\?\", StringComparison.Ordinal) ? final[4..] : final))
                 throw Fail("INPUT_NOT_ALLOWED", "Files on network drives are not read.", suggestion: "Copy the file to a local folder first.");
             var buf = new byte[MaxBytes + 1];
-            int read = 0, k;
-            while (read < buf.Length && (k = fs.Read(buf, read, buf.Length - read)) > 0) read += k;
+            // int read = 0, k; // 261230Cl 変更前 (2 行)
+            // while (read < buf.Length && (k = fs.Read(buf, read, buf.Length - read)) > 0) read += k;
+            var read = fs.ReadAtLeast(buf, buf.Length, throwOnEndOfStream: false); // 261230Cl 変更
             if (read > MaxBytes) throw Fail("INPUT_TOO_LARGE", $"The file is larger than {MaxBytes >> 20} MiB.");
             return buf[..read];
         }

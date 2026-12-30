@@ -53,7 +53,7 @@ public static class ResultStore
 
     /// <summary>return_policy (by_origin / all / strict)。設定ファイル (RECIPRO_MCP_HOME\settings.json) だけで変える (MCP からは変えられない)。応答ごとに 1 回読む (呼ぶ側が値を渡し回す)。
     /// 261211Cl 変更 (作者の回答 12-11): strict を足した。利用者のファイルから作ったものについて、all = 全部、by_origin (既定) = 化学式・空間群・格子と計算の条件・寸法まで、
-    /// strict = ID・由来・席の数・ADP の有無・注記の符号だけ。公開のデータだけの結果はどれでも全部</summary>
+    /// strict = ID・由来・席の数・ADP の有無・返してよい注記の符号だけ (ほかの注記は NOTES_WITHHELD にまとめる)。公開のデータだけの結果はどれでも全部 (261230Cl 訂正)</summary>
     public static string ReturnPolicy
     {
         get
@@ -222,8 +222,8 @@ public static class ResultStore
             catch (Exception e) when (retry && i < 20 && e is IOException or UnauthorizedAccessException) { System.Threading.Thread.Sleep(100); }
     }
 
-    /// <summary>261212Cl 追加: ファイルの SHA-256。プロセスの間はファイルが変わらない前提で 1 回だけ数える (単一ファイル版の exe は 200 MB を超える)。無ければ null</summary>
     static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> fileSha = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>261212Cl 追加: ファイルの SHA-256。プロセスの間はファイルが変わらない前提で 1 回だけ数える (単一ファイル版の exe は 200 MB を超える)。無ければ null</summary>
     static string FileSha(string path) => string.IsNullOrEmpty(path) || !File.Exists(path) ? null
         : fileSha.GetOrAdd(path, p => { using var fs = File.OpenRead(p); return Convert.ToHexStringLower(SHA256.HashData(fs)); });
 

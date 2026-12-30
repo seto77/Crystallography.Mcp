@@ -28,7 +28,7 @@ public static class Disclosure
             "読み込んだ結晶構造では、0.5 Å 以内に重なる原子の占有率の和が 1 を超える席があります。実際の結晶にはありえない配置です。どの計算でも、この位置の散乱が強くなりすぎます。"),
     };
 
-    /// <summary>私有の入力の注記。全部を返す設定でなければ、席の名前・計算で選んだ指数などを書く注記を定型の文に替える。strict では符号だけ。
+    /// <summary>私有の入力の注記。全部を返す設定でなければ、席の名前・計算で選んだ指数などを書く注記を定型の文に替える。strict では、返してよいもの (strictNoteCodes) の符号だけを返し、ほかは NOTES_WITHHELD 1 つにまとめる (261230Cl 訂正)。
     /// 261211Cl 変更 (codex2 査読 r_import): by_origin でも ADP_SYMMETRIZED (ラベル)・DISKS_OVERLAP (指数と間隔)・HOLZ_RING_UNDERCOVERED (内訳) が出ていた。
     /// 設定は呼ぶ側が応答ごとに 1 回読んで渡す。詳しい文は manifest.json (ローカル) に残る</summary>
     // internal static IEnumerable<McpNote> PrivateNotes(IEnumerable<McpNote> notes, string origin) => // 261211Cl 変更前 (3 行)

@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace Crystallography.Mcp;
 
 /// <summary>261211Cl 追加: crystal_structure (単位胞・空間群・原子の表・CIF)。計算は軽いので仕事にせず、その場で返す。
-/// CIF と原子の表 (CSV) は結晶の内容のハッシュごとのフォルダ (RECIPRO_MCP_HOME\structures\&lt;sha16&gt;) に保存する</summary>
+/// CIF と原子の表 (CSV) は結晶の内容のハッシュごとのフォルダ (RECIPRO_MCP_HOME\structures\&lt;sha16&gt;。利用者の結晶は crystal_id ごとの user_&lt;id&gt;) に保存する (261230Cl 訂正)</summary>
 public static class CrystalStructure
 {
     public static readonly McpToolEntry CrystalStructureTool = new(

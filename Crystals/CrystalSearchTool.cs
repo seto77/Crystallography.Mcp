@@ -277,9 +277,11 @@ public static class CrystalSearchTool
         var sg = args.Int("space_group", 1, 230, 0);
         var system = args.Has("crystal_system") ? args.String("crystal_system", 1, 16).ToLowerInvariant() : null;
         if (system != null && !Systems.Contains(system)) throw Bad("/crystal_system", "one of: " + string.Join(", ", Systems));
-        if (args.Has("exclude_models") && args.Raw("exclude_models").ValueKind is not (JsonValueKind.True or JsonValueKind.False))
-            throw Bad("/exclude_models", "boolean");
-        var excludeModels = args.Has("exclude_models") && args.Raw("exclude_models").ValueKind == JsonValueKind.True;
+        // 261230Cl 変更前 (3 行)
+        // if (args.Has("exclude_models") && args.Raw("exclude_models").ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+        //     throw Bad("/exclude_models", "boolean");
+        // var excludeModels = args.Has("exclude_models") && args.Raw("exclude_models").ValueKind == JsonValueKind.True;
+        var excludeModels = ReadBool(args, "exclude_models"); // 261230Cl 変更: one_per_name と同じ読み方に
         bool hasT = args.Has("temperature_k_min") || args.Has("temperature_k_max"), hasP = args.Has("pressure_gpa_min") || args.Has("pressure_gpa_max");
         double tMin = args.Number("temperature_k_min", 0, 10000, 0), tMax = args.Number("temperature_k_max", 0, 10000, double.PositiveInfinity);
         double pMin = args.Number("pressure_gpa_min", 0, 10000, 0), pMax = args.Number("pressure_gpa_max", 0, 10000, double.PositiveInfinity);

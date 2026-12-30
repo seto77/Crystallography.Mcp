@@ -21,8 +21,8 @@ public sealed record StandardMaterial(string Key, string[] Aliases, string Formu
 /// <summary>261211Cl 追加: 同梱のレコードを元に、出典を合わせて作る標準 (builtin:)。いまは等方の B を全原子に入れるだけ</summary>
 public sealed record Builtin(string BaseRecord, double BisoAngstrom2);
 
-/// <summary>261211Cl 追加: AMCSD の 1 レコードの索引 (全件の本体は持たずに探すため。原子・粉末線は持たない)。
-/// 温度・圧力は sect の文面 ("T = 24 C", "P = 20.7 kbar" など) から読めたときだけ入る</summary>
+/// <summary>261211Cl 追加: AMCSD の 1 レコードの索引 (全件の本体は持たずに探すため。原子の一覧は持たず、粉末線は d だけ)。
+/// 温度・圧力は sect の文面 ("T = 24 C", "P = 20.7 kbar" など) から読めたときだけ入る (261230Cl 訂正)</summary>
 // internal sealed record AmcsdEntry(string Key, string Name, string NameKey, string Formula, string FormulaKey, int Year, string Title,
 //     string RecordNotes, double? TemperatureK, double? PressureGpa, bool IsModel, bool HasAdp, bool Stoichiometric, int Elements, string Journal, string Authors,
 //     int SpaceGroupNumber); // 261217Cl 変更前 (search_crystals のために元素の集合を足した)
@@ -324,7 +324,7 @@ public static class CrystalCatalog
     }
 
     /// <summary>261211Cl 追加: 利用者のファイルの結晶を登録する (import_input)。由来は user。
-    /// このプロセスの間だけ持つ (読み直しは import_input をもう一度)。注記は名前・原本の番号を書かない。
+    /// このプロセスの間だけ持つ (次の接続では、残した写しから UserCrystals.Restore が読み直す)。注記は名前・原本の番号を書かない。(261230Cl 訂正)
     /// 261211Cl 変更 (codex2 査読 r_import): crystal_id = user:&lt;ファイルの SHA-256 とブロックの番号のハッシュの先頭 16 桁&gt;。
     /// 内容のハッシュで ID を作ると、同じ構造を別のファイルから読んだときに既存の ID の出所・注記が黙って入れ替わっていた。再登録時は同じ ID でも最新の出所を使う (261220Ch)</summary>
     // internal static ResolvedCrystal RegisterUser(Crystal2 c, Crystal crystal, string source, string fileSha256, List<McpNote> notes) // 261211Cl 変更前
@@ -581,9 +581,9 @@ public static class CrystalCatalog
     /// <summary>261211Cl 追加: 候補の 1 つ (標準の表の項目か AMCSD のレコード)。Phase は相の名前 (AMCSD の鉱物名)</summary>
     sealed record Hit(string RecordKey, StandardMaterial Material, AmcsdEntry Entry, string Phase);
 
-    /// <summary>261211Cl 追加: 候補の順位。計算モデルでない → 条件 (温度 ±25 K・圧力 ±0.1 GPa の内か、外ならその遠さ) → 標準の表
+    /// <summary>261211Cl 追加: 候補の順位。計算モデルでない → 条件 (温度 ±25 K・圧力 ±0.1 GPa の内か、外ならその遠さ) → 標準の表 (表の順)
     /// → 相の中で最も多い空間群 (AMCSD は高圧相も同じ鉱物名で収めることがある: Silicon の Ia-3・Imma など)
-    /// (表の順) → 変位パラメータあり → 整数の組成 → 元素が少ない → 新しい → 番号の小さい。条件の書かれていないレコードは室温・常圧とみなす</summary>
+    /// → 変位パラメータあり → 整数の組成 → 元素が少ない → 新しい → 番号の小さい。条件の書かれていないレコードは室温・常圧とみなす (261230Cl 訂正)</summary>
     static IEnumerable<Hit> Rank(IEnumerable<Hit> hits, double? targetT, double? targetP)
     {
         double t0 = targetT ?? 298, p0 = targetP ?? 0;
@@ -684,8 +684,9 @@ public static class CrystalCatalog
         var chosen = resolution == "exact" ? phases[0].Ranked.Take(limit).ToList()
             : match == "standard" ? [.. phases.SelectMany(p => p.Ranked.Where(h => h.Material != null)).Take(limit)]
             : [.. phases.Select(p => p.Ranked[0]).Take(limit)];
-        Prefetch(chosen.Select(h => baseOf2(h)));
-        static string baseOf2(Hit h) => h.Material?.Builtin?.BaseRecord ?? h.RecordKey;
+        // Prefetch(chosen.Select(h => baseOf2(h))); // 261230Cl 変更前 (2 行)
+        // static string baseOf2(Hit h) => h.Material?.Builtin?.BaseRecord ?? h.RecordKey;
+        Prefetch(chosen.Select(h => h.Material?.Builtin?.BaseRecord ?? h.RecordKey)); // 261230Cl 変更
         var candidates = chosen.Select(h => Register(h.RecordKey, h.Material)).ToList();
 
         var structured = new JsonObject

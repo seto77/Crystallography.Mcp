@@ -230,7 +230,8 @@ public static class UserCrystals
                 Expected: "user: followed by 16 hexadecimal digits"));
         var stem = Path.Combine(Dir, m.Groups[1].Value);
         // 261220Cl 変更 (codex2 a32 §2-4・a34 §B-6): crystal_structure が書いた構造のファイルも消す。書いたときから変わったもの (利用者が編集した) と、ほかのファイルは残す
-        var structure = StructureFolder(crystalId);
+        // var structure = StructureFolder(crystalId); // 261230Cl 変更前
+        var structure = Path.Combine(ResultStore.Home, "structures", "user_" + crystalId["user:".Length..]); // 261230Cl 変更
         var left = new List<string>();
         // 261220Ch: 利用者独自の一時ファイル名を返さない。旧版の連番、新版の GUID は生成した書式だけを通す。
         int unverified = 0;
@@ -285,7 +286,7 @@ public static class UserCrystals
     static readonly string[] StructureFiles = ["structure.cif", "atoms.csv"];
     /// <summary>書いたファイルの SHA-256 の記録 (消すときに、利用者が編集したかを見分ける)</summary>
     const string WrittenFile = "written.json";
-    internal static string StructureFolder(string crystalId) => Path.Combine(ResultStore.Home, "structures", "user_" + crystalId["user:".Length..]);
+    // internal static string StructureFolder(string crystalId) => Path.Combine(ResultStore.Home, "structures", "user_" + crystalId["user:".Length..]); // 261230Cl 変更前 (Forget に展開)
     static JsonObject Written(string folder)
     {
         try { return JsonNode.Parse(File.ReadAllText(Path.Combine(folder, WrittenFile))) as JsonObject; }
