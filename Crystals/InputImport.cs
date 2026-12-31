@@ -263,6 +263,9 @@ public static class InputImport
             throw Fail("CIF_UNKNOWN_ELEMENT", $"The element of {skipped.Count} atom site(s) could not be identified from _atom_site_type_symbol or the label.",
                 // suggestion: "Fix the type symbols in the file (for example Fe2+ or Fe), or open it in ReciPro to check."); // 261218Cl 変更前
                 suggestion: $"Fix the type symbols in the file (for example Fe2+ or Fe), or open it in {McpApplication.Current.Title} to check."); // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
+        if (report.AtomTableUnreadable) // 261231Cl 追加 (codex2): 表はあるが読めないときは、そう知らせる (以前は CIF_NO_ATOMS)
+            throw Fail("CIF_ATOM_TABLE_UNREADABLE", "The table of atoms in the CIF is empty, or the number of its values does not fit the number of columns.",
+                suggestion: "Every row of the _atom_site_ loop needs one value for each column; a value with spaces must be quoted.");
         if (crystal.Atoms.Length == 0)
             throw Fail("CIF_NO_ATOMS", "The CIF has no atom sites (_atom_site_fract_x/y/z).");
         if (crystal.Atoms.Count(a => !double.IsFinite(a.X) || !double.IsFinite(a.Y) || !double.IsFinite(a.Z) || !double.IsFinite(a.Occ) || a.Occ < 0) is var bad and > 0)
@@ -285,7 +288,7 @@ public static class InputImport
         // 261231Cl 追加 (作者の決定): 読めたが結果に関わること。原子の表を読めない・空間群が無い、は上でエラーにしている
         if (report.PartlyConfirmedSymmetry is { Total: > 0 } symmetry)
             notes.Add(new McpNote("CIF_SYMMETRY_UNCONFIRMED",
-                $"Only {symmetry.Found} of the {symmetry.Total} symmetry operations of the space group were found in the CIF; the others were taken from the space-group symbol, so the choice of origin could not be fully checked. Check the formula and the number of atoms.",
+                $"Only {symmetry.Found} of the {symmetry.Total} symmetry operations of the space group were found in the CIF; the rest were taken from the space-group symbol, so the choice of origin could not be fully checked. Check the formula and the number of atoms.",
                 $"空間群の対称操作 {symmetry.Total} 個のうち、CIF で確認できたのは {symmetry.Found} 個です。残りは空間群の記号から補ったため、原点の取り方を十分に確認できていません。化学式と原子の数を確かめてください。"));
         if (report.UnknownOccupancy is { Unknown: > 0 } occupancy)
             notes.Add(new McpNote("CIF_OCCUPANCY_UNKNOWN",
