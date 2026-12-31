@@ -13,7 +13,8 @@ public static class Disclosure
     //     ["DEFAULT_APPLIED", "ZONE_CONVERTED", "ARGUMENT_IGNORED", "ADP_MISSING", "ADP_PARTIAL", "CIF_BLOCK_CHOSEN", "CELL_ADJUSTED", "CIF_CHARGES_IGNORED", "CRYSTAL_NOT_KEPT"]; // 261218Cl 変更前
     // 261218Cl 変更 (codex2 査読 a5): ZONE_CONVERTED・ARGUMENT_IGNORED は ReciPro の SAED だけが出すので ReciProMcp へ (別のアプリが同じ名前を別の意味で使っても原文を開示しない)
     internal static readonly HashSet<string> plainNoteCodes =
-        ["DEFAULT_APPLIED", "ADP_MISSING", "ADP_PARTIAL", "CIF_BLOCK_CHOSEN", "CELL_ADJUSTED", "CIF_CHARGES_IGNORED", "CRYSTAL_NOT_KEPT"]; // 261218Cl 変更: NO_SCHERZER_DEFOCUS (HRTEM) は ReciPro の ReciProMcp へ // 261211Cl CRYSTAL_NOT_KEPT (機能 6、定型の文) も。 CIF_CHARGES_IGNORED を足した (文はファイルの中身を含まない)。NO_SCHERZER_DEFOCUS (HRTEM、入力だけの文) も
+        ["DEFAULT_APPLIED", "ADP_MISSING", "ADP_PARTIAL", "CIF_BLOCK_CHOSEN", "CELL_ADJUSTED", "CIF_CHARGES_IGNORED", "CRYSTAL_NOT_KEPT",
+            "CIF_SYMMETRY_UNCONFIRMED", "CIF_OCCUPANCY_UNKNOWN"]; // 261231Cl 追加 (2 つ、作者の決定): 個数だけを書く // 261218Cl 変更: NO_SCHERZER_DEFOCUS (HRTEM) は ReciPro の ReciProMcp へ // 261211Cl CRYSTAL_NOT_KEPT (機能 6、定型の文) も。 CIF_CHARGES_IGNORED を足した (文はファイルの中身を含まない)。NO_SCHERZER_DEFOCUS (HRTEM、入力だけの文) も
 
     /// <summary>261220Cl 追加 (codex2 a43 #6): strict でも符号を返してよい注記 (AI が渡した条件と、ファイルの中身に関わらない事実だけから決まるもの)。
     /// ほかの注記は、出るかどうかが結晶の性質 (原子変位の有無・対称性など) や計算の結果を表すので、まとめて NOTES_WITHHELD 1 つにする</summary>

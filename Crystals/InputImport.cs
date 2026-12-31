@@ -282,6 +282,16 @@ public static class InputImport
                 // "ファイルの原子の型に電荷 (Fe3+ や O2- など) があります。ReciPro は全ての原子を中性として読み、中性原子の散乱因子を使います。")); // 261218Cl 変更前
                 "CIF の原子種がイオン (Fe3+ や O2- など) で指定されています。計算では、すべての原子に中性原子の散乱因子を使用します。")); // 261218Cl 変更 (PDI 着手前、codex2 a5 §5)
 
+        // 261231Cl 追加 (作者の決定): 読めたが結果に関わること。原子の表を読めない・空間群が無い、は上でエラーにしている
+        if (report.PartlyConfirmedSymmetry is { Total: > 0 } symmetry)
+            notes.Add(new McpNote("CIF_SYMMETRY_UNCONFIRMED",
+                $"Only {symmetry.Found} of the {symmetry.Total} symmetry operations of the space group were found in the CIF; the others were taken from the space-group symbol, so the choice of origin could not be fully checked. Check the formula and the number of atoms.",
+                $"空間群の対称操作 {symmetry.Total} 個のうち、CIF で確認できたのは {symmetry.Found} 個です。残りは空間群の記号から補ったため、原点の取り方を十分に確認できていません。化学式と原子の数を確かめてください。"));
+        if (report.UnknownOccupancy is { Unknown: > 0 } occupancy)
+            notes.Add(new McpNote("CIF_OCCUPANCY_UNKNOWN",
+                $"The occupancy is unknown ('?') for {occupancy.Unknown} of the {occupancy.Total} atom sites in the CIF; 1 was used.",
+                $"CIF の原子サイト {occupancy.Total} 個のうち {occupancy.Unknown} 個は、占有率が不明 ('?') なので 1 としました。"));
+
         return (c2, crystal);
     }
 
