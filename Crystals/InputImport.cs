@@ -104,16 +104,19 @@ public static class InputImport
 
     /// <summary>261211Cl 追加: ローカルのファイルを 1 つのハンドルで開いて読む。開いたハンドルの最終のパスでもネットワークでないことを確かめ、8 MiB + 1 バイトまでしか読まない
     /// (確かめた後にファイルを差し替えられても、確かめていないものは読まない)。拒むときは理由だけ (パス・例外の文面は返さない)</summary>
-    static byte[] ReadLocalFile(string path, out string full)
+    // static byte[] ReadLocalFile(string path, out string full) // 270101Cl 旧シグネチャ
+    /// <param name="argument">270101Cl 追加: 失敗の文面に出す引数の名前 (CIF のほかに、実測の像を読むツールも使う)</param>
+    public static byte[] ReadLocalFile(string path, out string full, string argument = "file_ref", int maxBytes = (int)MaxBytes)
     {
+        McpToolException Fail(string code, string message, string suggestion = null) => InputImport.Fail(code, message, "/" + argument, suggestion);
         if (!Path.IsPathFullyQualified(path))
-            throw Fail("INPUT_NOT_ALLOWED", "file_ref must be an absolute local path (for example C:\\Users\\me\\sample.cif).");
+            throw Fail("INPUT_NOT_ALLOWED", $"{argument} must be an absolute local path (for example C:\\Users\\me\\{(argument == "file_ref" ? "sample.cif" : "pattern.tif")}).");
         if (path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal))
             throw Fail("INPUT_NOT_ALLOWED", "Network paths (\\\\server\\share) and device paths are not read.", suggestion: "Copy the file to a local folder first.");
         if (path.IndexOf(':', 2) >= 0)
             throw Fail("INPUT_NOT_ALLOWED", "Alternate data streams (file:stream) are not read.");
         try { full = Path.GetFullPath(path); }
-        catch (Exception) { throw Fail("INPUT_NOT_ALLOWED", "file_ref is not a valid path."); }
+        catch (Exception) { throw Fail("INPUT_NOT_ALLOWED", $"{argument} is not a valid path."); }
         if (Remote(full) || !LocalChain(full))
             throw Fail("INPUT_NOT_ALLOWED", "The path is on a network drive or goes through a link to a network location.", suggestion: "Copy the file to a local folder first.");
         try
@@ -126,18 +129,19 @@ public static class InputImport
             var final = sb.ToString();
             if (final.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase) || Remote(final.StartsWith(@"\\?\", StringComparison.Ordinal) ? final[4..] : final))
                 throw Fail("INPUT_NOT_ALLOWED", "Files on network drives are not read.", suggestion: "Copy the file to a local folder first.");
-            var buf = new byte[MaxBytes + 1];
+            // var buf = new byte[MaxBytes + 1]; // 270101Cl 変更前
+            var buf = new byte[maxBytes + 1]; // 270101Cl 変更
             // int read = 0, k; // 261230Cl 変更前 (2 行)
             // while (read < buf.Length && (k = fs.Read(buf, read, buf.Length - read)) > 0) read += k;
             var read = fs.ReadAtLeast(buf, buf.Length, throwOnEndOfStream: false); // 261230Cl 変更
-            if (read > MaxBytes) throw Fail("INPUT_TOO_LARGE", $"The file is larger than {MaxBytes >> 20} MiB.");
+            if (read > maxBytes) throw Fail("INPUT_TOO_LARGE", $"The file is larger than {maxBytes >> 20} MiB."); // 270101Cl 変更: 旧 MaxBytes
             return buf[..read];
         }
         catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
-        { throw Fail("INPUT_NOT_FOUND", "No file at file_ref.", suggestion: "Check the path; ask the user for the full path of the file."); }
+        { throw Fail("INPUT_NOT_FOUND", $"No file at {argument}.", suggestion: "Check the path; ask the user for the full path of the file."); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException or System.Security.SecurityException)
         {
-            Console.Error.WriteLine($"{McpApplication.LogTag} import_input: {e.GetType().Name}"); // 文面にはパスが入りうる
+            Console.Error.WriteLine($"{McpApplication.LogTag} {argument}: {e.GetType().Name}"); // 文面にはパスが入りうる。270101Cl 変更: 旧 import_input
             throw Fail("INPUT_READ_FAILED", "The file could not be read (it may be a folder, locked by another program, or not permitted).");
         }
     }
