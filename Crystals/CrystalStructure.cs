@@ -45,21 +45,22 @@ public static class CrystalStructure
         var rows = new List<object[]>();
         foreach (var a in c.Atoms)
         {
-            var d = a.Dsf;
-            var aniso = d != null && !d.UseIso;
+            // var d = a.Dsf; // 270102Cl 変更前 (2 行)
+            // var aniso = d != null && !d.UseIso;
+            var s = new AtomSite(a); // 270102Cl 変更: Å² への換算はマクロ (Crystal.GetAtoms) と共通
+            double? b = a.Dsf == null ? null : s.BIso;
+            var u = s.UAniso;
             var o = new JsonObject
             {
-                ["label"] = a.Label, ["element"] = AtomStatic.AtomicName(a.AtomicNumber), ["atomic_number"] = a.AtomicNumber,
+                ["label"] = a.Label, ["element"] = s.Element, ["atomic_number"] = a.AtomicNumber,
                 ["x"] = a.X, ["y"] = a.Y, ["z"] = a.Z, ["occupancy"] = a.Occ,
                 ["wyckoff"] = a.WyckoffLeter, ["multiplicity"] = a.Multiplicity, ["site_symmetry"] = a.SiteSymmetry,
-                ["b_iso_equivalent_a2"] = d == null ? null : d.BisoEffective * 100,
+                ["b_iso_equivalent_a2"] = b,
             };
-            if (aniso)
-                o["u_aniso_a2"] = new JsonObject { ["U11"] = d.U11 * 100, ["U22"] = d.U22 * 100, ["U33"] = d.U33 * 100, ["U12"] = d.U12 * 100, ["U13"] = d.U31 * 100, ["U23"] = d.U23 * 100 };
+            if (u != null) o["u_aniso_a2"] = new JsonObject { ["U11"] = u[0], ["U22"] = u[1], ["U33"] = u[2], ["U12"] = u[3], ["U13"] = u[4], ["U23"] = u[5] };
             if (a.AdpSymmetrized) o["adp_symmetrized"] = true;
             atoms.Add(o);
-            rows.Add([a.Label, AtomStatic.AtomicName(a.AtomicNumber), a.X, a.Y, a.Z, a.Occ, a.WyckoffLeter, a.Multiplicity, a.SiteSymmetry, d == null ? null : d.BisoEffective * 100,
-                aniso ? d.U11 * 100 : null, aniso ? d.U22 * 100 : null, aniso ? d.U33 * 100 : null, aniso ? d.U12 * 100 : null, aniso ? d.U31 * 100 : null, aniso ? d.U23 * 100 : null]);
+            rows.Add([a.Label, s.Element, a.X, a.Y, a.Z, a.Occ, a.WyckoffLeter, a.Multiplicity, a.SiteSymmetry, b, u?[0], u?[1], u?[2], u?[3], u?[4], u?[5]]);
         }
         var table = new McpTable(
             [("label", "string", ""), ("element", "string", ""), ("x", "number", "fractional"), ("y", "number", "fractional"), ("z", "number", "fractional"),
